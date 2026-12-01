@@ -1,4 +1,4 @@
-# 드라이버 라디오 Repository 계약 초안
+# 드라이버 라디오 Repository 계약
 
 [기능 목적](../README.md)과 [작업 범위](../AGENTS.md)를 바탕으로 자료 요청·응답 해석·Domain 모델 변환의 경계를 정의합니다. 중복·충돌 처리와 시점 연결은 [UseCase 계약](UseCaseContract.md)의 책임입니다. 문서의 합의와 구현·검증 상태는 구분합니다.
 
@@ -109,7 +109,7 @@ API가 올바른 필드 값을 제공한다는 전제로 DTO의 자동 Decodable
 - [Position](https://openf1.org/docs/#position): 세션 중 순위 기록을 제공합니다. 상세의 최종 결과와 구분합니다.
 - [Stints](https://openf1.org/docs/#stints): 시작 랩·마지막 완료 랩과 컴파운드를 제공합니다.
 
-## 검증 경계와 후속 작업
+## 검증 경계
 
 Repository 검증은 요청 입력, 외부 응답 해석·변환, 부재와 중복 보존, 요청 대상 확인, 독립적인 빈 결과·실패·취소를 대상으로 합니다. 중복 통합·충돌·정렬·시점 연결은 UseCase 검증으로 나눕니다.
 
