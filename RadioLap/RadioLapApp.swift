@@ -10,7 +10,7 @@ struct RadioLapApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RaceListView(component: component.raceListComponent)
+            RaceListView(component: component.raceListComponent())
         }
     }
 }

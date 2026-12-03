@@ -19,7 +19,7 @@
 
 View가 사용하는 공개 계약과 ViewModel 구현을 분리합니다. 공개 상태는 기본 정보, 자료별 조회 상태, 선택한 교신, 상황 연결 결과, 재생 상태로 구분합니다. 재생 상태의 원본은 재생 담당 객체가 관리하고 ViewModel은 화면에 필요한 상태로 전달하며 별도의 재생 상태를 독립적으로 변경하지 않습니다.
 
-다음 공개 선언은 [Presentation/ViewModel](../Presentation/ViewModel/)에 작성했습니다. DriverRadioViewModel을 구현하고 컴파일·대역 테스트를 통과했습니다. View·Component와 상세 목적지를 연결했습니다. 진입 View는 최초 진입 작업에서 ViewModel과 전용 재생 객체를 한 번 생성하고 상태로 보존합니다.
+다음 공개 선언은 [Presentation/ViewModel](../Presentation/ViewModel/)에 작성했습니다. DriverRadioViewModel을 구현하고 컴파일·대역 테스트를 통과했습니다. View·Component와 상세 목적지를 연결했습니다. 진입 View는 최초 진입 작업에서 Component가 조립한 ViewModel을 한 번 받아 상태로 보존합니다. 전용 재생 객체는 이때 함께 생성됩니다.
 
 ```swift
 enum RadioLoadState<Value: Equatable & Sendable>: Equatable, Sendable {

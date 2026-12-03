@@ -10,19 +10,21 @@ protocol DriverRadioDependency {
     var openF1Client: OpenF1Client { get }
 }
 
-/// 기능의 조회 의존성을 조립한다.
+/// 라디오의 ViewModel을 화면 전용 재생 객체와 함께 조립한다.
 @MainActor
 final class DriverRadioComponent {
-    let openF1Client: OpenF1Client
-    let driverRadioUseCase: any DriverRadioUseCase
+    private let dependency: any DriverRadioDependency
 
     init(dependency: any DriverRadioDependency) {
-        openF1Client = dependency.openF1Client
-        let repository = OpenF1DriverRadioProvider(client: openF1Client)
-        driverRadioUseCase = DriverRadioInteractor(repository: repository)
+        self.dependency = dependency
     }
 
-    func newPlayback() -> any RadioPlayback {
-        RadioPlayer(transport: AVPlayerRadioAudioTransport())
+    func viewModel(race: Race, driver: RaceDriver) -> DriverRadioViewModel {
+        let repository = OpenF1DriverRadioProvider(client: dependency.openF1Client)
+        return DriverRadioViewModel(
+            race: race, driver: driver,
+            useCase: DriverRadioInteractor(repository: repository),
+            playback: RadioPlayer(transport: AVPlayerRadioAudioTransport())
+        )
     }
 }

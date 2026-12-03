@@ -29,10 +29,7 @@ struct DriverRadioView<Model: DriverRadioPresentation>: View {
         self.race = race
         self.driver = driver
         // SwiftUI가 View 값을 다시 만들 때 전용 재생 객체까지 재생성하지 않는다.
-        initializeModel = {
-            DriverRadioViewModel(race: race, driver: driver, useCase: component.driverRadioUseCase,
-                                 playback: component.newPlayback())
-        }
+        initializeModel = { component.viewModel(race: race, driver: driver) }
     }
 
     var body: some View {

@@ -24,8 +24,8 @@ struct RaceListView<Model: RaceListPresentation>: View {
 
     init(component: RaceListComponent)
     where Model == RaceListViewModel {
-        self.init(viewModel: RaceListViewModel(useCase: component.raceListUseCase),
-                  raceDetailComponent: component.raceDetailComponent)
+        self.init(viewModel: component.viewModel(),
+                  raceDetailComponent: component.raceDetailComponent())
     }
 
     var body: some View {

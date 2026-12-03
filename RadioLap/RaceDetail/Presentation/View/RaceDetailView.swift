@@ -25,8 +25,8 @@ struct RaceDetailView<Model: RaceDetailPresentation>: View {
 
     init(race: Race, component: RaceDetailComponent)
     where Model == RaceDetailViewModel {
-        self.init(viewModel: RaceDetailViewModel(race: race, useCase: component.raceDetailUseCase),
-                  driverRadioComponent: component.driverRadioComponent)
+        self.init(viewModel: component.viewModel(race: race),
+                  driverRadioComponent: component.driverRadioComponent())
     }
 
     var body: some View {
