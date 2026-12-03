@@ -36,7 +36,7 @@ ViewModel은 조회 결과를 바탕으로 로딩·목록·빈 결과·실패 �
 | Presentation / ViewModel | 조회 요청·재시도·취소, 요청 결과의 유효성 판단과 화면 상태 관리 | 파일·API 직접 접근, 외부 응답 해석, 목록 도메인 규칙 재수행 |
 | Presentation / View | 상태 표시, 날짜 표현, 사용자 이벤트 전달, 화면 생명주기에 따른 ViewModel 호출 | 외부 자료 조회·변환, 조회 결과의 유효성 판단 |
 | Dependency / 의존성 계약 | 기능이 부모에게서 받아야 하는 외부 의존성 선언 | 기능 내부 구현의 조립, 화면 진입 입력과 화면 동작 |
-| Dependency / Component | 자기 기능의 구체 구현 생성·의존성 조립과 다음 기능의 Component 제공 | 다른 기능의 내부 조립, 화면 상태 소유 |
+| Dependency / Component | 자기 기능의 구체 구현 생성·의존성 조립, 조립한 ViewModel과 다음 기능의 Component 제공 | 다른 기능의 내부 조립, 화면 상태 소유 |
 
 Domain의 계약은 호출자에게 무엇을 보장할지 정의합니다. 레이스 목록의 Repository는 외부 자료를 해석·연결해 후보 도메인 모델을 제공하고, UseCase는 후보의 선별·정제·중복 처리·최신순 정렬을 수행합니다.
 
@@ -81,7 +81,7 @@ flowchart LR
 - 부모에게서 받을 외부 의존성이 없다면 Dependency를 두지 않습니다. Component의 계층을 맞추기 위한 빈 프로토콜은 만들지 않습니다.
 - 선택한 Race처럼 탐색마다 달라지는 값은 화면 진입 입력으로 전달합니다. 부모가 제공하는 공통 의존성과 구분하며 Dependency에 넣지 않습니다.
 - 목록 ViewModel은 UseCase 계약을 주입받으며 Repository를 직접 호출하거나 Interactor·Provider를 생성하지 않습니다. 다른 기능의 소비자 의존성은 해당 기능 계약을 따릅니다.
-- 기능 진입 View는 조립된 UseCase 등 필요한 의존성으로 ViewModel을 생성하거나 준비된 ViewModel을 전달받아 SwiftUI 상태로 소유합니다. 화면 이동용 선택과 이동 상태는 View가 소유합니다. 재생 제어처럼 기능 동작과 함께 바뀌는 선택은 해당 상태를 담당하는 객체가 관리하며, 구체적인 책임은 기능별 계약에서 정합니다. 사용자 이벤트는 해당 동작을 담당하는 객체에 전달합니다. Component는 목적지에 필요한 Component를 제공합니다. 기능 진입 View는 주입받은 자기 Component에서 필요한 의존성을 꺼내며, ViewModel에는 Component 전체가 아닌 필요한 계약만 전달합니다.
+- Component는 Provider·UseCase와 화면에 필요한 객체를 조립해 ViewModel을 제공합니다. 기능 진입 View는 Component가 조립한 ViewModel을 전달받아 SwiftUI 상태로 소유하며, UseCase 등 내부 의존성을 꺼내 직접 조립하지 않습니다. ViewModel에는 Component 전체가 아닌 필요한 계약만 주입합니다. 화면 이동용 선택과 이동 상태는 View가 소유합니다. 재생 제어처럼 기능 동작과 함께 바뀌는 선택은 해당 상태를 담당하는 객체가 관리하며, 구체적인 책임은 기능별 계약에서 정합니다. 사용자 이벤트는 해당 동작을 담당하는 객체에 전달합니다. Component는 목적지에 필요한 Component를 제공합니다.
 - 보조 View에 전달할 데이터와 이벤트의 범위는 [코드 작성 규칙의 SwiftUI 화면 구성 기준](CODING_CONVENTIONS.md#swiftui-화면-구성)을 따릅니다.
 - Component는 화면 상태를 소유하지 않습니다. Component와 내부 객체의 생성 시점·공유 범위·수명은 기능 요구에 따라 별도로 정하며, 조립 계층만으로 결정하지 않습니다.
 
@@ -108,7 +108,7 @@ flowchart LR
 
 앱 Component는 앱 수명 동안 사용할 OpenF1Client를 소유합니다. 각 기능은 부모가 구현하는 Dependency를 통해 이 클라이언트를 전달받고 자기 기능의 OpenF1 Provider·Interactor를 조립합니다. OpenF1Request는 경로·메서드·헤더·타입이 있는 쿼리와 본문을 표현합니다. 클라이언트는 URLComponents로 URL과 URLRequest를 조립하고 URLSession을 공유해 전송·HTTP 오류·취소를 담당합니다. 기능별 Query는 해당 Provider 파일에 두며, 네트워크 프로토콜이나 Builder 계층은 추가하지 않습니다. 기능별 Demo Provider는 번들 파일 공급을, OpenF1 Provider는 실제 API 요청을 담당하며 각각 같은 Repository 계약을 구현합니다. 각 기능은 공통 DTO를 사용하며 별도 Decoder 타입을 두지 않습니다. 각 Provider가 JSONDecoder로 DTO를 읽고 자료 연결·요청 대상 확인·Domain 변환을 수행합니다. API Provider에 데모 초기화·지원 목록을 두거나 서로의 Provider를 호출하지 않습니다. API 실패를 데모 데이터로 대체하지 않습니다.
 
-AppComponent는 목록 Component를, 목록은 상세 Component를, 상세는 라디오 Component를 처음 사용할 때 생성해 보관합니다. 각 기능의 UseCase는 해당 Component 생성 시 조립합니다. 앱과 기능 진입 View는 화면을 직접 선언하며 ViewModel과 화면 상태는 View가 소유합니다. 상세는 Race·RaceDriver를 라디오에 전달합니다. 라디오 Component는 요청마다 전용 재생 객체를 제공하고, 라디오 View는 최초 진입 시 한 번 생성해 화면 수명 동안 보존합니다.
+앱 수명 동안 보관하는 객체는 AppComponent가 소유한 OpenF1Client뿐입니다. Provider와 UseCase는 상태가 없어 공유하지 않으며, 각 Component가 ViewModel을 조립할 때 함께 생성합니다. 기능 Component는 부모의 Dependency만 보관하고, 다음 기능의 Component는 요청받을 때 생성해 제공합니다. 앱과 기능 진입 View는 화면을 직접 선언하며 ViewModel과 화면 상태는 View가 소유합니다. 상세는 Race·RaceDriver를 라디오에 전달합니다. 라디오 Component는 요청마다 전용 재생 객체를 조립한 ViewModel을 제공하고, 라디오 View는 최초 진입 시 한 번 받아 화면 수명 동안 보존합니다. ViewModel을 받는 시점은 기능 요구에 따라 기능별 계약에서 정합니다.
 
 Repository 테스트는 자료의 요청·해석·후보 변환을 확인합니다. UseCase 테스트는 Repository 테스트 대역을 통해 선별·정제·정렬 규칙을 확인하고, ViewModel 테스트는 UseCase 테스트 대역으로 화면 상태와 요청 유효성을 확인합니다.
 
