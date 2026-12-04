@@ -352,6 +352,26 @@ final class RaceListUseCaseTests {
         // Act / Assert
         await #expect(throws: CancellationError.self) { try await task.value }
     }
+
+    // MARK: - 테스트: 실행 위치
+
+    @Test("메인 액터에서 호출해도 Repository를 메인 스레드 밖에서 호출한다")
+    func leavesCallerActor() async throws {
+        // Arrange: 대역은 실행 위치를 바꾸지 않아 Interactor가 실행 중인 스레드에서 호출된다.
+        let input = [candidate()]
+        let repository = CandidateRepositoryStub { _ in
+            #expect(!isOnMainThread())
+            return input
+        }
+        let useCase: any RaceListUseCase = RaceListInteractor(repository: repository)
+        try #require(isOnMainThread())
+
+        // Act
+        let races = try await useCase.fetchRaces(year: 2026, endedBefore: cutoff)
+
+        // Assert: 반환값으로 대역 안의 검증이 실행되었음을 확인한다.
+        #expect(races.count == 1)
+    }
 }
 
 // MARK: - 공통 준비
@@ -383,3 +403,6 @@ private extension RaceListUseCaseTests {
         RaceMeetingCandidate(name: name, season: season, isCancelled: cancelled)
     }
 }
+
+/// 비동기 문맥에서 현재 스레드를 직접 읽지 않도록 동기 함수로 감싼다.
+private nonisolated func isOnMainThread() -> Bool { Thread.isMainThread }
