@@ -17,44 +17,38 @@ struct RaceListView<Model: RaceListPresentation>: View {
         self.raceDetailComponent = raceDetailComponent
     }
 
-    init(component: RaceListComponent)
-    where Model == RaceListViewModel {
-        self.init(viewModel: component.viewModel(),
-                  raceDetailComponent: component.raceDetailComponent())
+    init(component: RaceListComponent) where Model == RaceListViewModel {
+        self.init(viewModel: component.viewModel(), raceDetailComponent: component.raceDetailComponent())
     }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
-                    RaceListHeaderView()
-                    VStack(alignment: .leading, spacing: 12) {
-                        RaceListSeasonHeaderView()
-                        RaceListContentView(
-                            state: viewModel.state,
-                            onSelect: { race in
-                                selection = RaceDestination(race: race)
-                            },
-                            onRetry: { viewModel.load() }
-                        )
-                    }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 28) {
+                RaceListHeaderView()
+                VStack(alignment: .leading, spacing: 12) {
+                    RaceListSeasonHeaderView()
+                    RaceListContentView(
+                        state: viewModel.state,
+                        onSelect: { selection = RaceDestination(race: $0) },
+                        onRetry: { viewModel.load() }
+                    )
                 }
-                .padding(.horizontal, 24)
-                .padding(.top, 16)
-                .padding(.bottom, 32)
-                .frame(maxWidth: 640, alignment: .leading)
-                .frame(maxWidth: .infinity)
             }
-            .background(Color(.systemBackground))
-            .toolbar(.hidden, for: .navigationBar)
-            .task {
-                guard viewModel.state == .idle else { return }
-                viewModel.load()
-            }
-            .onDisappear { viewModel.cancel() }
-            .navigationDestination(item: $selection) { destination in
-                RaceDetailView(race: destination.race, component: raceDetailComponent)
-            }
+            .padding(.horizontal, 24)
+            .padding(.top, 16)
+            .padding(.bottom, 32)
+            .frame(maxWidth: 640, alignment: .leading)
+            .frame(maxWidth: .infinity)
+        }
+        .background(Color(.systemBackground))
+        .toolbar(.hidden, for: .navigationBar)
+        .task {
+            guard viewModel.state == .idle else { return }
+            viewModel.load()
+        }
+        .onDisappear { viewModel.cancel() }
+        .navigationDestination(item: $selection) { destination in
+            RaceDetailView(race: destination.race, component: raceDetailComponent)
         }
     }
 }

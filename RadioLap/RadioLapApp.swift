@@ -13,15 +13,17 @@ struct RadioLapApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RaceListView(component: component.raceListComponent())
-                .environment(\.timeZone, timeZone)
-                .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name.NSSystemTimeZoneDidChange)) { _ in
-                    timeZone = .current
-                }
-                .onChange(of: scenePhase) { _, phase in
-                    guard phase == .active else { return }
-                    timeZone = .current
-                }
+            NavigationStack {
+                RaceListView(component: component.raceListComponent())
+            }
+            .environment(\.timeZone, timeZone)
+            .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name.NSSystemTimeZoneDidChange)) { _ in
+                timeZone = .current
+            }
+            .onChange(of: scenePhase) { _, phase in
+                guard phase == .active else { return }
+                timeZone = .current
+            }
         }
     }
 }
