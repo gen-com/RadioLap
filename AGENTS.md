@@ -38,6 +38,7 @@
 | [CODING_CONVENTIONS.md](docs/CODING_CONVENTIONS.md) | 메서드 명명, guard, SwiftUI 화면 구성 규칙입니다. |
 | [COMMIT_CONVENTIONS.md](docs/COMMIT_CONVENTIONS.md) | 커밋 유형·변경 단위·계약 → 테스트 → 구현의 검토 순서입니다. |
 | [DOCUMENTATION.md](docs/DOCUMENTATION.md) | Swift 파일 헤더와 Domain 모델·Repository 계약의 문서 주석 규칙입니다. |
+| [NETWORKING.md](docs/NETWORKING.md) | OpenF1 공통 클라이언트의 요청 조립·전송과 오류·취소 전달 규칙입니다. |
 | [TESTING.md](docs/TESTING.md) | 계약 기반 검증, AAA 구성, 가독성과 독립성에 관한 공통 원칙입니다. |
 | [와이어프레임 안내](docs/WIREFRAMES.md) | 화면 흐름·배치·예외 상태와 데이터 연결 기준입니다. |
 

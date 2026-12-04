@@ -108,7 +108,7 @@ flowchart LR
     Child -->|자기 기능의 내부 의존성 조립| Internal["Provider · UseCase 등"]
 ```
 
-앱 Component는 앱 수명 동안 사용할 OpenF1Client를 소유합니다. 각 기능은 부모가 구현하는 Dependency를 통해 이 클라이언트를 전달받고 자기 기능의 OpenF1 Provider·Interactor를 조립합니다. OpenF1Request는 경로·메서드·헤더·타입이 있는 쿼리와 본문을 표현합니다. 클라이언트는 URLComponents로 URL과 URLRequest를 조립하고 URLSession을 공유해 전송·HTTP 오류·취소를 담당합니다. 기능별 Query는 해당 Provider 파일에 두며, 네트워크 프로토콜이나 Builder 계층은 추가하지 않습니다. 기능별 Demo Provider는 번들 파일 공급을, OpenF1 Provider는 실제 API 요청을 담당하며 각각 같은 Repository 계약을 구현합니다. 각 기능은 공통 DTO를 사용하며 별도 Decoder 타입을 두지 않습니다. 각 Provider가 JSONDecoder로 DTO를 읽고 자료 연결·요청 대상 확인·Domain 변환을 수행합니다. API Provider에 데모 초기화·지원 목록을 두거나 서로의 Provider를 호출하지 않습니다. API 실패를 데모 데이터로 대체하지 않습니다.
+앱 Component는 앱 수명 동안 사용할 OpenF1Client를 소유합니다. 각 기능은 부모가 구현하는 Dependency를 통해 이 클라이언트를 전달받고 자기 기능의 OpenF1 Provider·Interactor를 조립합니다. 요청 표현과 조립·전송 규칙은 [네트워킹](NETWORKING.md)을 따릅니다. 기능별 Query는 해당 Provider 파일에 두며, 네트워크 프로토콜이나 Builder 계층은 추가하지 않습니다. 기능별 Demo Provider는 번들 파일 공급을, OpenF1 Provider는 실제 API 요청을 담당하며 각각 같은 Repository 계약을 구현합니다. 각 기능은 공통 DTO를 사용하며 별도 Decoder 타입을 두지 않습니다. 각 Provider가 JSONDecoder로 DTO를 읽고 자료 연결·요청 대상 확인·Domain 변환을 수행합니다. API Provider에 데모 초기화·지원 목록을 두거나 서로의 Provider를 호출하지 않습니다. API 실패를 데모 데이터로 대체하지 않습니다.
 
 앱 수명 동안 보관하는 객체는 AppComponent가 소유한 OpenF1Client뿐입니다. Provider와 UseCase는 상태가 없어 공유하지 않으며, 각 Component가 ViewModel을 조립할 때 함께 생성합니다. 기능 Component는 부모의 Dependency만 보관하고, 다음 기능의 Component는 요청받을 때 생성해 제공합니다. 앱과 기능 진입 View는 화면을 직접 선언하며 ViewModel과 화면 상태는 View가 소유합니다. 상세는 Race·RaceDriver를 라디오에 전달합니다. 라디오 Component는 요청마다 전용 재생 객체를 조립한 ViewModel을 제공하고, 라디오 View는 최초 진입 시 한 번 받아 화면 수명 동안 보존합니다. ViewModel을 받는 시점은 기능 요구에 따라 기능별 계약에서 정합니다.
 

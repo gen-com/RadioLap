@@ -119,8 +119,6 @@ Repository 테스트와 자료는 [테스트 디렉토리](../../../RadioLapTest
 
 ## 실제 API 공급
 
-OpenF1의 `team_radio`, `laps`, `position`, `stints`에 각각 `session_key`·`driver_number` 필터를 사용합니다. URLSession 기반 공통 클라이언트는 HTTPS GET, 요청 대기 제한 30초·전체 리소스 제한 60초, HTTP 2xx 확인을 담당합니다. 자동 재시도·응답 캐시는 사용하지 않으며, 실패 후 재시도는 기존 화면 동작을 따릅니다. 통신·시간 초과·HTTP 오류는 빈 결과로 바꾸지 않고 전달하고 전송 계층 취소는 CancellationError로 통일합니다.
+OpenF1의 `team_radio`, `laps`, `position`, `stints`에 각각 `session_key`·`driver_number` 필터를 사용합니다. 요청 조립과 전송, 오류·취소 전달은 [네트워킹](../../../docs/NETWORKING.md)을 따릅니다.
 
 `DemoDriverRadioProvider`는 파일 공급, `OpenF1DriverRadioProvider`는 실제 API 요청을 담당하며 각각 같은 Repository 프로토콜을 구현합니다. 두 구현체는 `OpenF1TeamRadioDTO`·`OpenF1LapDTO`·`OpenF1PositionDTO`·`OpenF1StintDTO`를 사용합니다. DTO는 응답 필드·타입과 URL·날짜 해석을 담당하며, Provider는 요청 대상 검증과 Domain 변환을 담당합니다. 별도 DriverRadio Decoder는 두지 않습니다. 데모는 전체 자료의 식별자를 먼저 검증한 후 선택한 드라이버의 레코드만 DTO로 해석합니다. API 구현체에는 번들 초기화나 데모 지원 목록을 두지 않고, 실제 API 실패 시 데모로 대체하지 않습니다. 라디오 네 조회는 독립적으로 실행하고 API 응답의 모든 레코드가 요청 세션·드라이버와 일치해야 합니다. 데모 지원 목록은 API 요청을 제한하지 않습니다.
-
-요청은 OpenF1Request의 경로·HTTP 메서드·헤더와 기능별 Encodable Query로 표현합니다. Client는 URLComponents의 scheme·host·path·queryItems를 조립한 뒤 URLRequest를 생성합니다. 쿼리는 CodingKeys를 보존하며 문자열·정수를 지원하고 nil은 생략합니다. 배열·중첩 객체·Boolean·소수는 쿼리에서 지원하지 않습니다. Encodable 본문은 JSON으로 인코딩하고 Content-Type을 설정하지만 현재 OpenF1 조회는 본문 없는 GET입니다. 요청 조립 오류도 전송 전에 전달합니다.
