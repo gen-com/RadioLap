@@ -8,10 +8,8 @@ import SwiftUI
 /// 상세 화면의 상태와 스크롤 위치를 소유하고 조회·선택·복귀를 연결한다.
 struct RaceDetailView<Model: RaceDetailPresentation>: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.scenePhase) private var scenePhase
 
     @State private var viewModel: Model
-    @State private var timeZone = TimeZone.current
     @State private var hasRequestedInitialLoad = false
     @State private var selection: DriverDestination?
 
@@ -40,7 +38,7 @@ struct RaceDetailView<Model: RaceDetailPresentation>: View {
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("raceDetail.back")
 
-                RaceDetailHeaderView(race: viewModel.race, timeZone: timeZone)
+                RaceDetailHeaderView(race: viewModel.race)
                 RaceDetailContentView(
                     state: viewModel.state,
                     onReload: { viewModel.load() },
@@ -67,13 +65,6 @@ struct RaceDetailView<Model: RaceDetailPresentation>: View {
         .onDisappear { viewModel.cancel() }
         .navigationDestination(item: $selection) { destination in
             DriverRadioView(race: viewModel.race, driver: destination.driver, component: driverRadioComponent)
-        }
-        .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name.NSSystemTimeZoneDidChange)) { _ in
-            timeZone = .current
-        }
-        .onChange(of: scenePhase) { _, phase in
-            guard phase == .active else { return }
-            timeZone = .current
         }
     }
 }

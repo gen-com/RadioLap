@@ -7,10 +7,10 @@ import SwiftUI
 
 struct RaceRowView: View {
     @Environment(\.locale) private var locale
+    @Environment(\.timeZone) private var timeZone
     @ScaledMetric private var dateWidth = 52
-    
+
     let race: Race
-    let timeZone: TimeZone
     let onSelect: () -> Void
 
     var body: some View {

@@ -8,9 +8,9 @@ import SwiftUI
 /// 드라이버 조회 상태와 관계없이 선택한 레이스의 기본 정보를 표시한다.
 struct RaceDetailHeaderView: View {
     @Environment(\.locale) private var locale
+    @Environment(\.timeZone) private var timeZone
 
     let race: Race
-    let timeZone: TimeZone
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {

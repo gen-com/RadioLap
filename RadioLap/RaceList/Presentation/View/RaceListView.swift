@@ -7,10 +7,7 @@ import SwiftUI
 
 /// 화면의 수명 동안 ViewModel을 소유하며, 조회 상태를 표시하고 화면 이동을 관리한다.
 struct RaceListView<Model: RaceListPresentation>: View {
-    @Environment(\.scenePhase) private var scenePhase
-    
     @State private var viewModel: Model
-    @State private var timeZone = TimeZone.current
     @State private var selection: RaceDestination?
 
     private let raceDetailComponent: RaceDetailComponent
@@ -35,7 +32,6 @@ struct RaceListView<Model: RaceListPresentation>: View {
                         RaceListSeasonHeaderView()
                         RaceListContentView(
                             state: viewModel.state,
-                            timeZone: timeZone,
                             onSelect: { race in
                                 selection = RaceDestination(race: race)
                             },
@@ -59,13 +55,6 @@ struct RaceListView<Model: RaceListPresentation>: View {
             .navigationDestination(item: $selection) { destination in
                 RaceDetailView(race: destination.race, component: raceDetailComponent)
             }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name.NSSystemTimeZoneDidChange)) { _ in
-            timeZone = .current
-        }
-        .onChange(of: scenePhase) { _, phase in
-            guard phase == .active else { return }
-            timeZone = .current
         }
     }
 }

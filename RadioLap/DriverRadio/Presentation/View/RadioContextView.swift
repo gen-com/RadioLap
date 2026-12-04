@@ -7,9 +7,10 @@ import SwiftUI
 
 /// 연결 결과와 그 근거를 표현하며 원본 자료에서 상황을 다시 계산하지 않는다.
 struct RadioContextView: View {
+    @Environment(\.timeZone) private var timeZone
+
     let context: RadioContext
     let recordedAt: Date
-    let timeZone: TimeZone
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {

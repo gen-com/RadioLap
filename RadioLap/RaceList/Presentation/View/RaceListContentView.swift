@@ -7,7 +7,6 @@ import SwiftUI
 
 struct RaceListContentView: View {
     let state: RaceListState
-    let timeZone: TimeZone
     let onSelect: (Race) -> Void
     let onRetry: () -> Void
 
@@ -27,7 +26,7 @@ struct RaceListContentView: View {
         case .content(let races):
             LazyVStack(spacing: 0) {
                 ForEach(races) { race in
-                    RaceRowView(race: race, timeZone: timeZone) { onSelect(race) }
+                    RaceRowView(race: race) { onSelect(race) }
                     Divider()
                 }
             }

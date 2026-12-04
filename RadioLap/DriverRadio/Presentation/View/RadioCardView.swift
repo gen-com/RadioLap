@@ -6,10 +6,11 @@
 import SwiftUI
 
 struct RadioCardView<Content: View>: View {
+    @Environment(\.timeZone) private var timeZone
+
     let record: RadioRecord
     let lap: LapContext?
     let expanded: Bool
-    let timeZone: TimeZone
     let onSelect: () -> Void
     @ViewBuilder let content: () -> Content
 

@@ -9,8 +9,8 @@ import SwiftUI
 struct DriverRadioView<Model: DriverRadioPresentation>: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.timeZone) private var timeZone
     @State private var viewModel: Model?
-    @State private var timeZone = TimeZone.current
 
     private let race: Race
     private let driver: RaceDriver
@@ -77,14 +77,8 @@ struct DriverRadioView<Model: DriverRadioPresentation>: View {
         }
         .onDisappear { viewModel?.leave() }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active {
-                timeZone = .current
-            } else {
-                viewModel?.deactivate()
-            }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name.NSSystemTimeZoneDidChange)) { _ in
-            timeZone = .current
+            guard phase != .active else { return }
+            viewModel?.deactivate()
         }
     }
 
@@ -103,13 +97,13 @@ struct DriverRadioView<Model: DriverRadioPresentation>: View {
                 ForEach(records) { record in
                     let context = model.context(for: record.id)
                     RadioCardView(record: record, lap: context?.lap,
-                                  expanded: model.selectedRadioID == record.id, timeZone: timeZone,
+                                  expanded: model.selectedRadioID == record.id,
                                   onSelect: { model.selectRadio(record.id) }) {
                         RadioPlaybackView(state: model.playbackState, position: model.playbackPosition,
                                           duration: model.playbackDuration, onPlay: { model.play() },
                                           onPause: { model.pause() })
                         if let context {
-                            RadioContextView(context: context, recordedAt: record.recordedAt, timeZone: timeZone)
+                            RadioContextView(context: context, recordedAt: record.recordedAt)
                         }
                     }
                 }
