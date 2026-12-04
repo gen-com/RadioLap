@@ -6,19 +6,15 @@
 import SwiftUI
 
 /// 화면의 수명 동안 ViewModel을 소유하며, 조회 상태를 표시하고 화면 이동을 관리한다.
-struct RaceListView<Model: RaceListPresentation>: View {
-    @State private var viewModel: Model
+struct RaceListView: View {
+    @State private var viewModel: any RaceListPresentation
     @State private var selection: RaceDestination?
 
     private let raceDetailComponent: RaceDetailComponent
 
-    init(viewModel: Model, raceDetailComponent: RaceDetailComponent) {
-        _viewModel = State(initialValue: viewModel)
-        self.raceDetailComponent = raceDetailComponent
-    }
-
-    init(component: RaceListComponent) where Model == RaceListViewModel {
-        self.init(viewModel: component.viewModel(), raceDetailComponent: component.raceDetailComponent())
+    init(component: RaceListComponent) {
+        _viewModel = State(initialValue: component.viewModel())
+        raceDetailComponent = component.raceDetailComponent()
     }
 
     var body: some View {
