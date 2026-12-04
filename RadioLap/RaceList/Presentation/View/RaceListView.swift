@@ -12,7 +12,6 @@ struct RaceListView<Model: RaceListPresentation>: View {
     @State private var viewModel: Model
     @State private var timeZone = TimeZone.current
     @State private var selection: RaceDestination?
-    @State private var hasRequestedInitialLoad = false
     @State private var scrollPosition = ScrollPosition(edge: .top)
 
     private let raceDetailComponent: RaceDetailComponent
@@ -55,8 +54,7 @@ struct RaceListView<Model: RaceListPresentation>: View {
             .toolbar(.hidden, for: .navigationBar)
             .scrollPosition($scrollPosition)
             .task {
-                guard !hasRequestedInitialLoad else { return }
-                hasRequestedInitialLoad = true
+                guard viewModel.state == .idle else { return }
                 viewModel.load()
             }
             .onDisappear { viewModel.cancel() }
