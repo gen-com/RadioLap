@@ -11,7 +11,6 @@ struct DriverRadioView<Model: DriverRadioPresentation>: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var viewModel: Model?
     @State private var timeZone = TimeZone.current
-    @State private var scrollPosition = ScrollPosition(edge: .top)
 
     private let race: Race
     private let driver: RaceDriver
@@ -69,7 +68,6 @@ struct DriverRadioView<Model: DriverRadioPresentation>: View {
             .frame(maxWidth: .infinity)
         }
         .background(Color(.systemBackground))
-        .scrollPosition($scrollPosition)
         .navigationBarBackButtonHidden()
         .toolbar(.hidden, for: .navigationBar)
         .accessibilityIdentifier("driverRadio.\(race.sessionID).\(driver.driverNumber)")

@@ -13,7 +13,6 @@ struct RaceDetailView<Model: RaceDetailPresentation>: View {
     @State private var viewModel: Model
     @State private var timeZone = TimeZone.current
     @State private var hasRequestedInitialLoad = false
-    @State private var scrollPosition = ScrollPosition(edge: .top)
     @State private var selection: DriverDestination?
 
     private let driverRadioComponent: DriverRadioComponent
@@ -57,7 +56,6 @@ struct RaceDetailView<Model: RaceDetailPresentation>: View {
             .frame(maxWidth: .infinity)
         }
         .background(Color(.systemBackground))
-        .scrollPosition($scrollPosition)
         .navigationBarBackButtonHidden()
         .toolbar(.hidden, for: .navigationBar)
         .accessibilityIdentifier("raceDetail.\(viewModel.race.sessionID)")

@@ -12,7 +12,6 @@ struct RaceListView<Model: RaceListPresentation>: View {
     @State private var viewModel: Model
     @State private var timeZone = TimeZone.current
     @State private var selection: RaceDestination?
-    @State private var scrollPosition = ScrollPosition(edge: .top)
 
     private let raceDetailComponent: RaceDetailComponent
 
@@ -52,7 +51,6 @@ struct RaceListView<Model: RaceListPresentation>: View {
             }
             .background(Color(.systemBackground))
             .toolbar(.hidden, for: .navigationBar)
-            .scrollPosition($scrollPosition)
             .task {
                 guard viewModel.state == .idle else { return }
                 viewModel.load()
