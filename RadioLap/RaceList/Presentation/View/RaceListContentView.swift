@@ -7,6 +7,7 @@ import SwiftUI
 
 struct RaceListContentView: View {
     let state: RaceListState
+    let season: Int
     let onSelect: (Race) -> Void
     let onRetry: () -> Void
 
@@ -31,7 +32,7 @@ struct RaceListContentView: View {
                 }
             }
         case .empty:
-            RaceListMessageView(text: "2026 시즌에 조회할 수 있는 종료된 결승이 없습니다", symbol: "flag.checkered")
+            RaceListMessageView(text: "\(season) 시즌에 조회할 수 있는 종료된 결승이 없습니다", symbol: "flag.checkered")
         case .failed(let text):
             VStack(spacing: 20) {
                 RaceListMessageView(text: text, symbol: "exclamationmark.circle")

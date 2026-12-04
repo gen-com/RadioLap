@@ -48,7 +48,8 @@ final class RaceListViewModelTests {
                 #expect(presentation.state == .loading)
             }
             let request = try await useCase.request(at: 0)
-            #expect(request.year == 2026)
+            #expect(presentation.season == 2026)
+            #expect(request.year == presentation.season)
             #expect(request.endedBefore == now)
             #expect(clockReads == 1)
         }
@@ -146,7 +147,7 @@ final class RaceListViewModelTests {
             let retry = try await useCase.request(at: 1)
             #expect(first.endedBefore == Date(timeIntervalSince1970: 1000))
             #expect(retry.endedBefore == now)
-            #expect(retry.year == 2026)
+            #expect(retry.year == presentation.season)
             #expect(clockReads == 2)
             try await useCase.complete(retry, with: .success(sampleRaces))
             try await waitForState(.content(sampleRaces), in: presentation)

@@ -10,6 +10,7 @@ import Observation
 @MainActor
 @Observable
 final class RaceListViewModel: RaceListPresentation {
+    let season = 2026
     private(set) var state: RaceListState = .idle
 
     private let useCase: any RaceListUseCase
@@ -37,6 +38,7 @@ final class RaceListViewModel: RaceListPresentation {
         loadingTask?.cancel()
         state = .loading
         let endedBefore = now()
+        let season = season
         let useCase = useCase
 
         loadingTask = Task { [weak self] in
@@ -44,7 +46,7 @@ final class RaceListViewModel: RaceListPresentation {
 
             let result: Result<[Race], any Error>
             do {
-                let races = try await useCase.fetchRaces(year: 2026, endedBefore: endedBefore)
+                let races = try await useCase.fetchRaces(year: season, endedBefore: endedBefore)
                 result = .success(races)
             } catch {
                 result = .failure(error)

@@ -26,9 +26,10 @@ struct RaceListView<Model: RaceListPresentation>: View {
             VStack(alignment: .leading, spacing: 28) {
                 RaceListHeaderView()
                 VStack(alignment: .leading, spacing: 12) {
-                    RaceListSeasonHeaderView()
+                    RaceListSeasonHeaderView(season: viewModel.season)
                     RaceListContentView(
                         state: viewModel.state,
+                        season: viewModel.season,
                         onSelect: { selection = RaceDestination(race: $0) },
                         onRetry: { viewModel.load() }
                     )
@@ -71,9 +72,11 @@ private struct RaceListHeaderView: View {
 }
 
 private struct RaceListSeasonHeaderView: View {
+    let season: Int
+
     var body: some View {
         HStack(spacing: 8) {
-            Text("2026").font(.headline)
+            Text(String(season)).font(.headline)
             Text("최신순")
                 .font(.caption)
                 .padding(.horizontal, 8)
