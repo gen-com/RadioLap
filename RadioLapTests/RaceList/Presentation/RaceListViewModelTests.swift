@@ -233,6 +233,28 @@ final class RaceListViewModelTests {
         }
     }
 
+    @Test("실행 전에 취소된 조회는 기준 시각만 읽고 UseCase를 호출하지 않는다")
+    func skipsRequestCancelledBeforeStart() async throws {
+        // Arrange: 호출마다 다른 시각을 돌려주어 UseCase에 도착한 조회를 구분한다.
+        var clockReads = 0
+        try await withPresentation(now: {
+            clockReads += 1
+            return Date(timeIntervalSince1970: TimeInterval(clockReads * 1000))
+        }) { presentation, useCase in
+            // Act: 첫 조회의 작업이 실행되기 전에 다시 조회해 첫 조회를 취소한다.
+            presentation.load()
+            presentation.load()
+
+            // Assert: 두 번째 조회만 UseCase에 도착한다.
+            let request = try await useCase.request(at: 0)
+            #expect(request.endedBefore == Date(timeIntervalSince1970: 2000))
+            try await useCase.complete(request, with: .success(sampleRaces))
+            try await waitForState(.content(sampleRaces), in: presentation)
+            #expect(await useCase.requests.count == 1)
+            #expect(clockReads == 2)
+        }
+    }
+
     @Test("완료 상태에서 cancel은 상태를 유지하고 load는 새 조회를 시작한다",
           arguments: CompletedState.allCases)
     func keepsCompletedState(state: CompletedState) async throws {
