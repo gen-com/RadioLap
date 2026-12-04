@@ -6,6 +6,7 @@
 import Foundation
 
 /// 후보를 선별·정제하여 종료된 결승을 최신순으로 제공한다.
+/// 조회와 선별·정제·정렬은 호출자의 액터를 벗어나 실행한다.
 nonisolated struct RaceListInteractor: RaceListUseCase {
     private let repository: any RaceListRepository
 
@@ -13,6 +14,7 @@ nonisolated struct RaceListInteractor: RaceListUseCase {
         self.repository = repository
     }
 
+    @concurrent
     func fetchRaces(year: Int, endedBefore: Date) async throws -> [Race] {
         try Task.checkCancellation()
         let candidates = try await repository.fetchRaceCandidates(year: year)
