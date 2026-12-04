@@ -39,8 +39,8 @@ nonisolated struct DemoRaceListProvider: RaceListRepository {
             let responses = try await loadResponses(year)
             try Task.checkCancellation()
             let decoded = try decodeResponses(meetingsData: responses.meetings, sessionsData: responses.sessions)
-            let meetingsByID = try groupMeetingsByID(decoded.meetings)
-            let candidates = try mapCandidates(decoded.sessions, meetingsByID: meetingsByID)
+            let meetingsByID = groupMeetingsByID(decoded.meetings)
+            let candidates = mapCandidates(decoded.sessions, meetingsByID: meetingsByID)
             try Task.checkCancellation()
             return candidates
         } catch {
@@ -73,10 +73,9 @@ nonisolated struct DemoRaceListProvider: RaceListRepository {
     }
 
     /// 같은 연결 키의 대회 정보를 모두 보존한다.
-    private func groupMeetingsByID(_ meetings: [OpenF1MeetingDTO]) throws -> [Int: [RaceMeetingCandidate]] {
+    private func groupMeetingsByID(_ meetings: [OpenF1MeetingDTO]) -> [Int: [RaceMeetingCandidate]] {
         var meetingsByID: [Int: [RaceMeetingCandidate]] = [:]
         for meeting in meetings {
-            try Task.checkCancellation()
             guard let key = meeting.meetingKey else { continue }
             meetingsByID[key, default: []].append(RaceMeetingCandidate(
                 name: meeting.meetingName, season: meeting.year, isCancelled: meeting.isCancelled
@@ -88,10 +87,9 @@ nonisolated struct DemoRaceListProvider: RaceListRepository {
     /// 대회 연결이 없거나 정보가 불완전한 세션도 후보로 보존한다.
     private func mapCandidates(
         _ sessions: [OpenF1SessionDTO], meetingsByID: [Int: [RaceMeetingCandidate]]
-    ) throws -> [RaceCandidate] {
+    ) -> [RaceCandidate] {
         var candidates: [RaceCandidate] = []
         for session in sessions {
-            try Task.checkCancellation()
             candidates.append(RaceCandidate(
                 sessionID: session.sessionKey, season: session.year,
                 kind: sessionKind(session.sessionName), isCancelled: session.isCancelled,
