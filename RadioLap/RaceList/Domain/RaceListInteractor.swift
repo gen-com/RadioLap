@@ -20,64 +20,83 @@ nonisolated struct RaceListInteractor: RaceListUseCase {
         let candidates = try await repository.fetchRaceCandidates(year: year)
         try Task.checkCancellation()
 
+        let groups = groupBySessionID(candidates)
+        let races = groups.compactMap { id, group in
+            selectRace(id: id, candidates: group, year: year, endedBefore: endedBefore)
+        }
+        let sorted = sortedLatestFirst(races)
+        try Task.checkCancellation()
+        return sorted
+    }
+
+    /// 식별자가 없는 후보를 제외하고 같은 식별자의 후보를 모은다.
+    private func groupBySessionID(_ candidates: [RaceCandidate]) -> [Int: [RaceCandidate]] {
         var groups: [Int: [RaceCandidate]] = [:]
         for candidate in candidates {
             guard let id = candidate.sessionID else { continue }
             groups[id, default: []].append(candidate)
         }
+        return groups
+    }
 
-        var races: [Race] = []
-        for (id, group) in groups {
-            guard let race = selectRace(id: id, candidates: group, year: year, endedBefore: endedBefore)
-            else { continue }
-            races.append(race)
-        }
-
-        let sorted = races.sorted { lhs, rhs in
+    /// 시작 시각이 최근인 순서로, 같으면 식별자 오름차순으로 정렬한다.
+    private func sortedLatestFirst(_ races: [Race]) -> [Race] {
+        races.sorted { lhs, rhs in
             if lhs.startsAt == rhs.startsAt { return lhs.sessionID < rhs.sessionID }
             return lhs.startsAt > rhs.startsAt
         }
-        try Task.checkCancellation()
-        return sorted
     }
 
+    /// 같은 식별자의 후보들로 레이스 하나를 구성한다.
+    /// 값이 충돌하거나 조건을 만족하는 후보가 없으면 nil이다.
     private func selectRace(
         id: Int, candidates: [RaceCandidate], year: Int, endedBefore: Date
     ) -> Race? {
-        var meetings: [RaceMeetingCandidate] = []
-        for candidate in candidates {
-            meetings.append(contentsOf: candidate.linkedMeetings)
-        }
-
         // 불완전하거나 표시 대상이 아닌 후보도 포함해, 확인 가능한 충돌을 제외보다 먼저 검사한다.
-        guard !hasConflict(candidates.map(\.season)),
-              !hasConflict(candidates.map(\.kind)),
-              !hasConflict(candidates.map(\.isCancelled)),
-              !hasConflict(candidates.map(\.startsAt)),
-              !hasConflict(candidates.map(\.endsAt)),
-              !hasConflict(meetings.map { usableName($0.name) }),
-              !hasConflict(meetings.map(\.season)),
-              !hasConflict(meetings.map(\.isCancelled))
-        else { return nil }
+        guard !hasConflictingValues(candidates) else { return nil }
 
-        let locations = candidates.compactMap(\.location)
-        let location = hasConflict(locations.map(Optional.some)) ? nil : locations.first
-
-        // 원래 후보·대회 연결을 유지하고 다른 후보에서 필수 값을 보충하지 않는다.
+        // 한 후보와 그 후보에 연결된 대회만으로 구성하고, 다른 후보에서 필수 값을 보충하지 않는다.
         for candidate in candidates {
-            guard let season = candidate.season, season == year, candidate.kind == .race, candidate.isCancelled == false,
+            guard let season = candidate.season, season == year,
+                  candidate.kind == .race, candidate.isCancelled == false,
                   let start = candidate.startsAt, let end = candidate.endsAt,
-                  end > start, end < endedBefore
+                  end > start, end < endedBefore,
+                  let name = meetingName(for: candidate, year: year)
             else { continue }
-
-            for meeting in candidate.linkedMeetings {
-                guard meeting.season == year, meeting.isCancelled == false,
-                      let name = usableName(meeting.name)
-                else { continue }
-                return Race(sessionID: id, season: season, name: name, startsAt: start, location: location)
-            }
+            return Race(sessionID: id, season: season, name: name, startsAt: start,
+                        location: agreedLocation(of: candidates))
         }
         return nil
+    }
+
+    /// 세션과 연결된 대회의 같은 속성에 서로 다른 값이 있는지 확인한다.
+    private func hasConflictingValues(_ candidates: [RaceCandidate]) -> Bool {
+        let meetings = candidates.flatMap(\.linkedMeetings)
+        return hasConflict(candidates.map(\.season))
+            || hasConflict(candidates.map(\.kind))
+            || hasConflict(candidates.map(\.isCancelled))
+            || hasConflict(candidates.map(\.startsAt))
+            || hasConflict(candidates.map(\.endsAt))
+            || hasConflict(meetings.map { usableName($0.name) })
+            || hasConflict(meetings.map(\.season))
+            || hasConflict(meetings.map(\.isCancelled))
+    }
+
+    /// 후보에 연결된 대회 중 요청 시즌의 취소되지 않은 대회 이름. 없으면 nil이다.
+    private func meetingName(for candidate: RaceCandidate, year: Int) -> String? {
+        for meeting in candidate.linkedMeetings {
+            guard meeting.season == year, meeting.isCancelled == false,
+                  let name = usableName(meeting.name)
+            else { continue }
+            return name
+        }
+        return nil
+    }
+
+    /// 확인된 장소가 모두 같으면 그 장소, 없거나 서로 다르면 nil이다.
+    private func agreedLocation(of candidates: [RaceCandidate]) -> String? {
+        let locations = Set(candidates.compactMap(\.location))
+        return locations.count == 1 ? locations.first : nil
     }
 
     private func usableName(_ value: String?) -> String? {
@@ -85,14 +104,8 @@ nonisolated struct RaceListInteractor: RaceListUseCase {
         return value
     }
 
-    /// nil은 정보 부족으로 보고, 서로 다른 확인 가능한 값이 있을 때만 충돌로 판단한다.
-    private func hasConflict<Value: Equatable>(_ values: [Value?]) -> Bool {
-        var first: Value?
-        for value in values {
-            guard let value else { continue }
-            if let first, first != value { return true }
-            first = value
-        }
-        return false
+    /// nil은 정보 부족으로 보고, 확인 가능한 값이 두 종류 이상일 때만 충돌로 판단한다.
+    private func hasConflict<Value: Hashable>(_ values: [Value?]) -> Bool {
+        Set(values.compactMap { $0 }).count > 1
     }
 }
