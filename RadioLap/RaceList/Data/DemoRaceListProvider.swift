@@ -44,32 +44,41 @@ nonisolated struct DemoRaceListProvider: RaceListRepository {
             try Task.checkCancellation()
             return candidates
         } catch {
-            try Task.checkCancellation()
-            if error is CancellationError || (error as? URLError)?.code == .cancelled {
-                throw CancellationError()
-            }
-            throw error
+            throw cancellationPrioritized(error)
         }
+    }
+
+    /// 취소된 작업은 다른 오류보다 취소를 우선하고, 전송 계층의 취소도 CancellationError로 통일한다.
+    private func cancellationPrioritized(_ error: any Error) -> any Error {
+        let isCancellation = error is CancellationError || (error as? URLError)?.code == .cancelled
+        return Task.isCancelled || isCancellation ? CancellationError() : error
     }
 
     private func decodeResponses(
         meetingsData: Data, sessionsData: Data
     ) throws -> (meetings: [OpenF1MeetingDTO], sessions: [OpenF1SessionDTO]) {
         let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .custom { decoder in
-            let container = try decoder.singleValueContainer()
-            let text = try container.decode(String.self)
-            let formatter = ISO8601DateFormatter()
-            formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-            if let date = formatter.date(from: text) { return date }
-            formatter.formatOptions = [.withInternetDateTime]
-            guard let date = formatter.date(from: text)
-            else { throw DecodingError.dataCorruptedError(in: container, debugDescription: "시차를 포함한 ISO 8601 날짜가 필요합니다.") }
-            return date
-        }
+        decoder.dateDecodingStrategy = .custom { try decodeISO8601Date(from: $0) }
         let meetings = try decoder.decode([OpenF1MeetingDTO].self, from: meetingsData)
         let sessions = try decoder.decode([OpenF1SessionDTO].self, from: sessionsData)
         return (meetings, sessions)
+    }
+
+    /// 시차를 포함한 ISO 8601 날짜를 소수 초가 있는 형식, 없는 형식 순서로 해석한다.
+    private func decodeISO8601Date(from decoder: any Decoder) throws -> Date {
+        let container = try decoder.singleValueContainer()
+        let text = try container.decode(String.self)
+        let formatter = ISO8601DateFormatter()
+        let formats: [ISO8601DateFormatter.Options] = [
+            [.withInternetDateTime, .withFractionalSeconds], [.withInternetDateTime]
+        ]
+        for format in formats {
+            formatter.formatOptions = format
+            if let date = formatter.date(from: text) { return date }
+        }
+        throw DecodingError.dataCorruptedError(
+            in: container, debugDescription: "시차를 포함한 ISO 8601 날짜가 필요합니다."
+        )
     }
 
     /// 같은 연결 키의 대회 정보를 모두 보존한다.
@@ -77,28 +86,36 @@ nonisolated struct DemoRaceListProvider: RaceListRepository {
         var meetingsByID: [Int: [RaceMeetingCandidate]] = [:]
         for meeting in meetings {
             guard let key = meeting.meetingKey else { continue }
-            meetingsByID[key, default: []].append(RaceMeetingCandidate(
-                name: meeting.meetingName, season: meeting.year, isCancelled: meeting.isCancelled
-            ))
+            meetingsByID[key, default: []].append(meetingCandidate(from: meeting))
         }
         return meetingsByID
+    }
+
+    private func meetingCandidate(from meeting: OpenF1MeetingDTO) -> RaceMeetingCandidate {
+        RaceMeetingCandidate(name: meeting.meetingName, season: meeting.year, isCancelled: meeting.isCancelled)
     }
 
     /// 대회 연결이 없거나 정보가 불완전한 세션도 후보로 보존한다.
     private func mapCandidates(
         _ sessions: [OpenF1SessionDTO], meetingsByID: [Int: [RaceMeetingCandidate]]
     ) -> [RaceCandidate] {
-        var candidates: [RaceCandidate] = []
-        for session in sessions {
-            candidates.append(RaceCandidate(
-                sessionID: session.sessionKey, season: session.year,
-                kind: sessionKind(session.sessionName), isCancelled: session.isCancelled,
-                startsAt: session.dateStart, endsAt: session.dateEnd,
-                location: session.location == "" ? nil : session.location,
-                linkedMeetings: session.meetingKey.flatMap { meetingsByID[$0] } ?? []
-            ))
+        sessions.map { session in
+            let linkedMeetings = session.meetingKey.flatMap { meetingsByID[$0] } ?? []
+            return raceCandidate(from: session, linkedMeetings: linkedMeetings)
         }
-        return candidates
+    }
+
+    /// 세션의 값을 그대로 옮기고, 종류는 도메인 값으로 바꾸며 빈 장소는 nil로 정규화한다.
+    private func raceCandidate(
+        from session: OpenF1SessionDTO, linkedMeetings: [RaceMeetingCandidate]
+    ) -> RaceCandidate {
+        RaceCandidate(
+            sessionID: session.sessionKey, season: session.year,
+            kind: sessionKind(session.sessionName), isCancelled: session.isCancelled,
+            startsAt: session.dateStart, endsAt: session.dateEnd,
+            location: session.location == "" ? nil : session.location,
+            linkedMeetings: linkedMeetings
+        )
     }
 
     private func sessionKind(_ name: String?) -> RaceSessionKind? {
