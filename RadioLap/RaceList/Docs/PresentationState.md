@@ -7,6 +7,7 @@ ViewModel은 목록 조회·상태 전환·취소와 요청 결과의 유효성�
 ```swift
 @MainActor
 protocol RaceListPresentation: AnyObject, Observable {
+    var season: Int { get }
     var state: RaceListState { get }
     func load()
     func cancel()
@@ -47,7 +48,7 @@ init(
 
 - 초기 상태는 idle이며 초기화만으로 UseCase나 now를 호출하지 않습니다.
 - 주입받은 UseCase 계약을 사용합니다. Repository를 직접 호출하거나 구체적인 Interactor·Provider를 생성하지 않으며, 후보 정제와 API 응답 해석을 수행하지 않습니다.
-- 조회 시즌은 2026으로 고정합니다. 조회 대상 선별·종료 판단·정제·정렬은 UseCase 계약을 따릅니다.
+- 조회 시즌은 2026으로 고정하며 `season`으로 제공합니다. View는 시즌 표시와 빈 결과 안내에 이 값을 사용하고 시즌을 따로 보관하지 않습니다. 조회 대상 선별·종료 판단·정제·정렬은 UseCase 계약을 따릅니다.
 
 ## 조회와 결과 반영
 `load()`는 모든 상태에서 새 조회를 시작하고 즉시 loading으로 전환합니다. 최초 조회와 실패 후 재시도에 같은 메서드를 사용하며, content·empty·failed에서도 새로 조회합니다.
@@ -55,7 +56,7 @@ init(
 이는 `load()`를 호출했을 때의 동작입니다. 상세 화면에서 목록으로 돌아올 때는 `load()`를 호출하지 않고 기존 목록을 유지합니다.
 
 - `load()` 호출마다 now를 한 번 읽습니다. 실행 전에 취소되는 조회도 동일합니다.
-- UseCase에는 `year: 2026`과 해당 호출에서 읽은 기준 시각을 `endedBefore`로 전달합니다.
+- UseCase에는 `season`을 `year`로, 해당 호출에서 읽은 기준 시각을 `endedBefore`로 전달합니다.
 - 실행 전에 취소된 조회는 UseCase를 호출하지 않습니다.
 - 진행 중인 조회가 있으면 이전 요청을 취소하고 새 요청을 시작합니다. 이전 요청이 취소를 무시해도 새 조회를 시작할 수 있습니다.
 
