@@ -239,6 +239,21 @@ final class RaceDetailViewModelTests {
             try await useCase.waitForCancellation(of: latest)
         }
     }
+
+    @Test("실행 전에 취소된 조회는 UseCase를 호출하지 않는다")
+    func skipsRequestCancelledBeforeStart() async throws {
+        try await withPresentation { presentation, useCase in
+            // Act: 첫 조회의 작업이 실행되기 전에 다시 조회해 첫 조회를 취소한다.
+            presentation.load()
+            presentation.load()
+
+            // Assert: 두 번째 조회만 UseCase에 도착한다.
+            let request = try await useCase.request(at: 0)
+            try await useCase.complete(request, with: .success(sampleDetail))
+            try await waitForState(sampleContent, in: presentation)
+            #expect(await useCase.requests.count == 1)
+        }
+    }
 }
 
 // MARK: - 테스트 입력
