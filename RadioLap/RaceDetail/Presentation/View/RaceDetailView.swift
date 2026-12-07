@@ -5,7 +5,7 @@
 
 import SwiftUI
 
-/// 상세 화면의 상태와 스크롤 위치를 소유하고 조회·선택·복귀를 연결한다.
+/// 화면의 수명 동안 ViewModel을 소유하며, 조회 상태를 표시하고 화면 이동을 관리한다.
 struct RaceDetailView: View {
     @Environment(\.dismiss) private var dismiss
 
