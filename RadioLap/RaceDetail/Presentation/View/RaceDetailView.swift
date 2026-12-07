@@ -7,8 +7,6 @@ import SwiftUI
 
 /// 화면의 수명 동안 ViewModel을 소유하며, 조회 상태를 표시하고 화면 이동을 관리한다.
 struct RaceDetailView: View {
-    @Environment(\.dismiss) private var dismiss
-
     @State private var viewModel: any RaceDetailPresentation
     @State private var selection: DriverDestination?
 
@@ -22,15 +20,6 @@ struct RaceDetailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
-                Button(action: { dismiss() }) {
-                    Label("레이스", systemImage: "chevron.left")
-                        .font(.body)
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("raceDetail.back")
-
                 RaceDetailHeaderView(race: viewModel.race)
                 RaceDetailContentView(
                     state: viewModel.state,
@@ -47,8 +36,7 @@ struct RaceDetailView: View {
             .frame(maxWidth: .infinity)
         }
         .background(Color(.systemBackground))
-        .navigationBarBackButtonHidden()
-        .toolbar(.hidden, for: .navigationBar)
+        .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("raceDetail.\(viewModel.race.sessionID)")
         .task {
             guard viewModel.state == .idle else { return }

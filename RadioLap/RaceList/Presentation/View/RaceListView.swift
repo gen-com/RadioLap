@@ -38,6 +38,7 @@ struct RaceListView: View {
             .frame(maxWidth: .infinity)
         }
         .background(Color(.systemBackground))
+        .navigationTitle("레이스")
         .toolbar(.hidden, for: .navigationBar)
         .task {
             guard viewModel.state == .idle else { return }
