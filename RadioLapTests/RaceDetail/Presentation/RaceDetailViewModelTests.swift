@@ -123,7 +123,7 @@ final class RaceDetailViewModelTests {
                 expected = .empty
             case .failed:
                 response = .failure(URLError(.timedOut))
-                expected = .failed
+                expected = .failed(message: "레이스 정보를 불러오지 못했습니다. 다시 시도해주세요.")
             case .cancelled:
                 response = .failure(CancellationError())
                 expected = .cancelled
