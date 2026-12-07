@@ -41,31 +41,32 @@ nonisolated struct RaceDetailInteractor: RaceDetailUseCase {
         case unmatchedResults
     }
 
+    /// 같은 드라이버 번호의 레코드를 모아 번호마다 참가자 하나를 구성한다.
     private func resolveDrivers(_ candidates: [RaceDetailCandidate.Driver]) throws -> [RaceDriver] {
-        var driversByNumber: [Int: RaceDriver] = [:]
-        var resultsByNumber: [Int: RaceResult] = [:]
-        for candidate in candidates {
-            let driver = RaceDriver(driverNumber: candidate.driverNumber, name: try normalizedName(candidate.name),
-                                    acronym: normalizedOptional(candidate.acronym),
-                                    teamName: normalizedOptional(candidate.teamName), result: nil)
-            if let previous = driversByNumber[driver.driverNumber], previous != driver {
-                throw DetailError.conflictingRecord("drivers")
-            }
-            driversByNumber[driver.driverNumber] = driver
-            // 같은 번호의 여러 레코드에 나뉜 결과도 함께 비교한다. 빈 배열은 결과를 추가하지 않는다.
-            for result in candidate.results {
-                if let previous = resultsByNumber[driver.driverNumber], previous != result {
-                    throw DetailError.conflictingRecord("results")
-                }
-                resultsByNumber[driver.driverNumber] = result
-            }
-        }
-        var drivers: [RaceDriver] = []
-        for driver in driversByNumber.values {
-            drivers.append(.init(driverNumber: driver.driverNumber, name: driver.name, acronym: driver.acronym,
-                                 teamName: driver.teamName, result: resultsByNumber[driver.driverNumber]))
-        }
-        return drivers
+        let recordsByNumber = Dictionary(grouping: candidates, by: \.driverNumber)
+        return try recordsByNumber.values.compactMap { try mergeDriver($0) }
+    }
+
+    /// 같은 번호의 레코드들을 참가자 하나로 합친다. 정규화한 정보나 결과가 서로 다르면 실패한다.
+    private func mergeDriver(_ records: [RaceDetailCandidate.Driver]) throws -> RaceDriver? {
+        // 같은 번호의 여러 레코드에 나뉜 결과도 함께 비교한다. 빈 배열은 결과를 추가하지 않는다.
+        let result = try agreedValue(of: records.flatMap(\.results), conflict: .conflictingRecord("results"))
+        let drivers = try records.map { try normalizeDriver($0, result: result) }
+        return try agreedValue(of: drivers, conflict: .conflictingRecord("drivers"))
+    }
+
+    /// 표시 문자열을 정규화한 참가자를 구성한다. 정규화한 이름이 비면 실패한다.
+    private func normalizeDriver(_ record: RaceDetailCandidate.Driver, result: RaceResult?) throws -> RaceDriver {
+        RaceDriver(driverNumber: record.driverNumber, name: try normalizedName(record.name),
+                   acronym: normalizedOptional(record.acronym),
+                   teamName: normalizedOptional(record.teamName), result: result)
+    }
+
+    /// 값이 모두 같으면 그 값, 비어 있으면 nil이다. 서로 다른 값이 있으면 실패한다.
+    private func agreedValue<Value: Equatable>(of values: [Value], conflict: DetailError) throws -> Value? {
+        guard let first = values.first else { return nil }
+        guard values.allSatisfy({ $0 == first }) else { throw conflict }
+        return first
     }
 
     private func normalizedName(_ value: String) throws -> String {
