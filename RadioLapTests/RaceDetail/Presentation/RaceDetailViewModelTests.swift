@@ -105,7 +105,22 @@ final class RaceDetailViewModelTests {
 
     // MARK: - 테스트: 완료 상태와 재조회
 
-    @Test("성공·빈 결과·실패·취소를 구분하고 완료 상태에서 cancel은 유지, load는 재조회한다",
+    @Test("UseCase의 CancellationError는 실패 안내 없이 idle로 반영한다")
+    func showsCancellation() async throws {
+        try await withPresentation { presentation, useCase in
+            // Arrange
+            presentation.load()
+            let request = try await useCase.request(at: 0)
+
+            // Act
+            try await useCase.complete(request, with: .failure(CancellationError()))
+
+            // Assert
+            try await waitForState(.idle, in: presentation)
+        }
+    }
+
+    @Test("성공·빈 결과·실패를 구분하고 완료 상태에서 cancel은 유지, load는 재조회한다",
           arguments: CompletedState.allCases)
     func handlesCompletionAndReload(_ state: CompletedState) async throws {
         try await withPresentation { presentation, useCase in
@@ -124,25 +139,16 @@ final class RaceDetailViewModelTests {
             case .failed:
                 response = .failure(URLError(.timedOut))
                 expected = .failed(message: "레이스 정보를 불러오지 못했습니다. 다시 시도해주세요.")
-            case .cancelled:
-                response = .failure(CancellationError())
-                expected = .cancelled
             }
 
             // Act / Assert
             try await useCase.complete(first, with: response)
             try await waitForState(expected, in: presentation)
-            if case .cancelled = state {
-                // 다른 동작으로 자동 재조회를 취소해 숨기지 않도록 먼저 관찰한다.
-                // 기존 헬퍼의 200ms 관찰 구간 안에서 상태와 요청 수를 확인한다.
-                try await expectStateRemains(.cancelled, in: presentation) {}
-                #expect(await useCase.requests.count == 1)
-            }
             presentation.cancel()
             #expect(presentation.state == expected)
             #expect(await useCase.requests.count == 1)
 
-            // Act: 실패·취소 후 재시도를 포함해 완료 상태에서 같은 Race로 다시 조회한다.
+            // Act: 실패 후 재시도를 포함해 완료 상태에서 같은 Race로 다시 조회한다.
             presentation.load()
 
             // Assert
@@ -156,7 +162,7 @@ final class RaceDetailViewModelTests {
 
     // MARK: - 테스트: 취소와 최신 요청
 
-    @Test("진행 중 요청은 즉시 cancelled로 전환하고 취소된 작업 종료 전에 다시 조회할 수 있다")
+    @Test("진행 중 요청을 취소하면 즉시 idle로 바뀌고 다시 조회할 수 있다")
     func cancelsAndLoadsAgain() async throws {
         try await withPresentation { presentation, useCase in
             // Arrange
@@ -167,7 +173,7 @@ final class RaceDetailViewModelTests {
             presentation.cancel()
 
             // Assert
-            #expect(presentation.state == .cancelled)
+            #expect(presentation.state == .idle)
             #expect(presentation.race == selectedRace)
             try await useCase.waitForCancellation(of: first)
             presentation.load()
@@ -178,7 +184,7 @@ final class RaceDetailViewModelTests {
         }
     }
 
-    @Test("명시적으로 취소한 요청의 늦은 성공·실패·취소는 cancelled를 변경하지 않는다",
+    @Test("명시적으로 취소한 요청의 늦은 성공·실패·취소는 idle을 변경하지 않는다",
           arguments: LateResponse.allCases)
     func ignoresCancelledResponse(_ response: LateResponse) async throws {
         try await withPresentation { presentation, useCase in
@@ -188,7 +194,7 @@ final class RaceDetailViewModelTests {
             presentation.cancel()
 
             // Act / Assert
-            try await expectStateRemains(.cancelled, in: presentation) {
+            try await expectStateRemains(.idle, in: presentation) {
                 try await useCase.complete(request, with: lateResult(response))
             }
         }
@@ -229,7 +235,7 @@ final class RaceDetailViewModelTests {
                 try await useCase.complete(old, with: lateResult(response))
             }
             presentation.cancel()
-            #expect(presentation.state == .cancelled)
+            #expect(presentation.state == .idle)
             try await useCase.waitForCancellation(of: latest)
         }
     }
@@ -323,5 +329,5 @@ private extension RaceDetailViewModelTests {
 
 extension RaceDetailViewModelTests {
     enum LateResponse: CaseIterable, Sendable { case success, failure, cancellation }
-    enum CompletedState: CaseIterable, Sendable { case content, empty, failed, cancelled }
+    enum CompletedState: CaseIterable, Sendable { case content, empty, failed }
 }
