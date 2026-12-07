@@ -10,7 +10,6 @@ struct RaceDetailView: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var viewModel: any RaceDetailPresentation
-    @State private var hasRequestedInitialLoad = false
     @State private var selection: DriverDestination?
 
     private let driverRadioComponent: DriverRadioComponent
@@ -52,8 +51,7 @@ struct RaceDetailView: View {
         .toolbar(.hidden, for: .navigationBar)
         .accessibilityIdentifier("raceDetail.\(viewModel.race.sessionID)")
         .task {
-            guard !hasRequestedInitialLoad else { return }
-            hasRequestedInitialLoad = true
+            guard viewModel.state == .idle else { return }
             viewModel.load()
         }
         .onDisappear { viewModel.cancel() }
