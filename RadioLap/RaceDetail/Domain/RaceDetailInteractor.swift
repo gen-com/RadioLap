@@ -42,11 +42,9 @@ nonisolated struct RaceDetailInteractor: RaceDetailUseCase {
     }
 
     private func resolveDrivers(_ candidates: [RaceDetailCandidate.Driver]) throws -> [RaceDriver] {
-        try Task.checkCancellation()
         var driversByNumber: [Int: RaceDriver] = [:]
         var resultsByNumber: [Int: RaceResult] = [:]
         for candidate in candidates {
-            try Task.checkCancellation()
             let driver = RaceDriver(driverNumber: candidate.driverNumber, name: try normalizedName(candidate.name),
                                     acronym: normalizedOptional(candidate.acronym),
                                     teamName: normalizedOptional(candidate.teamName), result: nil)
@@ -56,7 +54,6 @@ nonisolated struct RaceDetailInteractor: RaceDetailUseCase {
             driversByNumber[driver.driverNumber] = driver
             // 같은 번호의 여러 레코드에 나뉜 결과도 함께 비교한다. 빈 배열은 결과를 추가하지 않는다.
             for result in candidate.results {
-                try Task.checkCancellation()
                 if let previous = resultsByNumber[driver.driverNumber], previous != result {
                     throw DetailError.conflictingRecord("results")
                 }
@@ -65,7 +62,6 @@ nonisolated struct RaceDetailInteractor: RaceDetailUseCase {
         }
         var drivers: [RaceDriver] = []
         for driver in driversByNumber.values {
-            try Task.checkCancellation()
             drivers.append(.init(driverNumber: driver.driverNumber, name: driver.name, acronym: driver.acronym,
                                  teamName: driver.teamName, result: resultsByNumber[driver.driverNumber]))
         }
