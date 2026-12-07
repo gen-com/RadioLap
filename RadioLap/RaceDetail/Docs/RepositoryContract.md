@@ -37,6 +37,7 @@ protocol RaceDetailRepository: Sendable {
 - 참가자가 없는 결과는 unmatchedResults로 보존합니다. 참가자를 생성하거나 결과를 버리지 않습니다.
 - Race는 meeting_key를 전달하지 않습니다. 상세는 meeting_key를 연결·검증에 사용하지 않고 미사용 필드로 취급합니다.
 - 여러 응답의 원자적 스냅샷은 보장하지 않습니다. 해당 조회에서 얻은 자료를 연결합니다.
+- Provider 구현은 자료 요청과 응답의 해석·연결·변환을 호출자의 액터를 벗어나 실행합니다.
 
 ## 합의한 사용 필드 매핑과 입력 검증
 
