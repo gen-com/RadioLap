@@ -31,7 +31,7 @@ enum RaceDetailState: Equatable {
     case loading
     case content([RaceDriverGroup])
     case empty
-    case failed
+    case failed(message: String)
     case cancelled
 }
 
@@ -59,10 +59,10 @@ RaceDetailState와 RaceDriverGroup은 Presentation 모델입니다. content는 �
 | loading — 조회 중 | 로딩 표시 |
 | content — 조회 성공 | 드라이버 그룹 표시 |
 | empty — 참가자 없는 정상 성공 | “참가 드라이버 정보가 없습니다” 표시 |
-| failed — 조회 실패 | “레이스 정보를 불러오지 못했습니다.”와 ‘다시 시도’ 버튼 표시 |
+| failed — 조회 실패 | 상태의 안내 메시지와 ‘다시 시도’ 버튼 표시 |
 | cancelled — 조회 취소 | 오류 안내 없이 ‘다시 불러오기’ 버튼 표시 |
 
-모든 상태에서 목록으로 돌아갈 수 있습니다. 참가자·결과 조회 실패를 부분 성공이나 정상 빈 참가자로 표시하지 않습니다. 실패 안내는 고정 문구이며 내부 오류 종류로 화면을 분기하지 않습니다.
+모든 상태에서 목록으로 돌아갈 수 있습니다. 참가자·결과 조회 실패를 부분 성공이나 정상 빈 참가자로 표시하지 않습니다. 일반 오류이면 오류 종류와 관계없이 “레이스 정보를 불러오지 못했습니다. 다시 시도해주세요.”라는 메시지의 failed로 전환합니다.
 
 ## 조회·재시도·취소
 
