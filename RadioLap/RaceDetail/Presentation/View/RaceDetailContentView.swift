@@ -49,13 +49,6 @@ struct RaceDetailContentView: View {
                     .accessibilityIdentifier("raceDetail.retry")
             }
             .frame(maxWidth: .infinity)
-        case .cancelled:
-            Button("다시 불러오기", action: onReload)
-                .buttonStyle(.borderedProminent)
-                .tint(.primary)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 48)
-                .accessibilityIdentifier("raceDetail.reload")
         }
     }
 }

@@ -50,7 +50,7 @@ final class RaceDetailViewModel: RaceDetailPresentation {
         guard let task = loadingTask else { return }
         task.cancel()
         loadingTask = nil
-        state = .cancelled
+        state = .idle
     }
 
     private func apply(_ result: Result<RaceDetail, any Error>) {
@@ -58,7 +58,7 @@ final class RaceDetailViewModel: RaceDetailPresentation {
         case .success(let detail):
             state = detail.drivers.isEmpty ? .empty : .content(groupDrivers(detail.drivers))
         case .failure(is CancellationError):
-            state = .cancelled
+            state = .idle
         case .failure:
             state = .failed(message: "레이스 정보를 불러오지 못했습니다. 다시 시도해주세요.")
         }

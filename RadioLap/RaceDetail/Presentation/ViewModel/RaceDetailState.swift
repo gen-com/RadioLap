@@ -7,7 +7,7 @@ import Foundation
 
 /// 레이스 기본 정보와 별도로 표시하는 드라이버 영역의 조회 상태.
 enum RaceDetailState: Equatable {
-    /// 최초 조회 전. 초기화만으로 조회하지 않는다.
+    /// 최초 조회 전 또는 조회 취소 후. 초기화만으로 조회하지 않는다.
     case idle
     /// 유효한 조회가 진행 중.
     case loading
@@ -17,6 +17,4 @@ enum RaceDetailState: Equatable {
     case empty
     /// 조회 실패와 사용자 안내.
     case failed(message: String)
-    /// 조회 취소. 오류 안내 없이 다시 불러오기 동작을 제공한다.
-    case cancelled
 }
