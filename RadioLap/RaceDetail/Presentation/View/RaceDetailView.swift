@@ -6,24 +6,18 @@
 import SwiftUI
 
 /// 상세 화면의 상태와 스크롤 위치를 소유하고 조회·선택·복귀를 연결한다.
-struct RaceDetailView<Model: RaceDetailPresentation>: View {
+struct RaceDetailView: View {
     @Environment(\.dismiss) private var dismiss
 
-    @State private var viewModel: Model
+    @State private var viewModel: any RaceDetailPresentation
     @State private var hasRequestedInitialLoad = false
     @State private var selection: DriverDestination?
 
     private let driverRadioComponent: DriverRadioComponent
 
-    init(viewModel: Model, driverRadioComponent: DriverRadioComponent) {
-        _viewModel = State(initialValue: viewModel)
-        self.driverRadioComponent = driverRadioComponent
-    }
-
-    init(race: Race, component: RaceDetailComponent)
-    where Model == RaceDetailViewModel {
-        self.init(viewModel: component.viewModel(race: race),
-                  driverRadioComponent: component.driverRadioComponent())
+    init(race: Race, component: RaceDetailComponent) {
+        _viewModel = State(initialValue: component.viewModel(race: race))
+        driverRadioComponent = component.driverRadioComponent()
     }
 
     var body: some View {
