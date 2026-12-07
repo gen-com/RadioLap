@@ -15,8 +15,8 @@ enum RaceDetailState: Equatable {
     case content([RaceDriverGroup])
     /// 정상 조회했으나 참가자가 없음.
     case empty
-    /// 조회 실패. 고정 안내와 다시 시도 동작을 제공한다.
-    case failed
+    /// 조회 실패와 사용자 안내.
+    case failed(message: String)
     /// 조회 취소. 오류 안내 없이 다시 불러오기 동작을 제공한다.
     case cancelled
 }

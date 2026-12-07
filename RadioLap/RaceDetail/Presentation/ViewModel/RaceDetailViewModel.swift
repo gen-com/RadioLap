@@ -60,7 +60,7 @@ final class RaceDetailViewModel: RaceDetailPresentation {
         case .failure(is CancellationError):
             state = .cancelled
         case .failure:
-            state = .failed
+            state = .failed(message: "레이스 정보를 불러오지 못했습니다. 다시 시도해주세요.")
         }
     }
 

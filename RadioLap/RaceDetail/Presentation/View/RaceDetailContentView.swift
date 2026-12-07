@@ -40,9 +40,9 @@ struct RaceDetailContentView: View {
             }
         case .empty:
             RaceDetailMessageView(text: "참가 드라이버 정보가 없습니다", symbol: "person.2")
-        case .failed:
+        case .failed(let message):
             VStack(spacing: 20) {
-                RaceDetailMessageView(text: "레이스 정보를 불러오지 못했습니다.", symbol: "exclamationmark.circle")
+                RaceDetailMessageView(text: message, symbol: "exclamationmark.circle")
                 Button("다시 시도", action: onReload)
                     .buttonStyle(.borderedProminent)
                     .tint(.primary)
