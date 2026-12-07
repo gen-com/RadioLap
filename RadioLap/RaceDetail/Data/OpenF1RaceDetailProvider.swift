@@ -13,6 +13,7 @@ nonisolated struct OpenF1RaceDetailProvider: RaceDetailRepository {
         self.client = client
     }
 
+    @concurrent
     func fetchRaceDetailCandidate(sessionID: Int) async throws -> RaceDetailCandidate {
         do {
             try Task.checkCancellation()

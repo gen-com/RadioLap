@@ -6,6 +6,7 @@
 import Foundation
 
 /// 한 레이스의 후보를 검증·정규화하고 충돌 없는 상세를 구성한다.
+/// 조회와 검증·정규화·중복 처리는 호출자의 액터를 벗어나 실행한다.
 nonisolated struct RaceDetailInteractor: RaceDetailUseCase {
     private let repository: any RaceDetailRepository
 
@@ -17,6 +18,7 @@ nonisolated struct RaceDetailInteractor: RaceDetailUseCase {
     /// - Parameter race: 기본 정보를 보존할 선택 레이스. sessionID를 그대로 Repository에 전달한다.
     /// - Returns: 동일 중복을 합친 상세. 참가자는 비어 있을 수 있으며 순서는 보장하지 않는다.
     /// - Throws: 미연결 결과·필수 이름 부재·값 충돌·조회 오류 또는 CancellationError.
+    @concurrent
     func fetchRaceDetail(race: Race) async throws -> RaceDetail {
         do {
             try Task.checkCancellation()

@@ -35,6 +35,7 @@ nonisolated struct DemoRaceDetailProvider: RaceDetailRepository {
     /// - Parameter sessionID: 목록에서 선택한 세션 식별자.
     /// - Returns: 정제 전 참가자와 미연결 결과. 반환 순서는 보장하지 않는다.
     /// - Throws: 자료 읽기·해석·연결 오류 또는 CancellationError.
+    @concurrent
     func fetchRaceDetailCandidate(sessionID: Int) async throws -> RaceDetailCandidate {
         do {
             try Task.checkCancellation()
