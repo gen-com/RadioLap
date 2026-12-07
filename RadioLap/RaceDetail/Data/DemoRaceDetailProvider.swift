@@ -17,17 +17,13 @@ nonisolated struct DemoRaceDetailProvider: RaceDetailRepository {
     /// 세션별 리소스 이름으로 번들의 참가자·결과 자료를 읽는다. 초기화 자체로 조회하지 않는다.
     init(bundle: Bundle, sessionResources: [Int: (drivers: String, results: String)]) {
         self.init { sessionID in
-            try Task.checkCancellation()
             guard let names = sessionResources[sessionID],
                   let drivers = bundle.url(forResource: names.drivers, withExtension: "json"),
                   let results = bundle.url(forResource: names.results, withExtension: "json")
             else { throw CocoaError(.fileNoSuchFile) }
-            try Task.checkCancellation()
             let driversData = try Data(contentsOf: drivers)
             try Task.checkCancellation()
-            let resultsData = try Data(contentsOf: results)
-            try Task.checkCancellation()
-            return (driversData, resultsData)
+            return (driversData, try Data(contentsOf: results))
         }
     }
 
@@ -60,14 +56,12 @@ nonisolated struct DemoRaceDetailProvider: RaceDetailRepository {
     ) throws -> RaceDetailCandidate {
         var driverNumbers: Set<Int> = []
         for driver in drivers {
-            try Task.checkCancellation()
             guard driver.sessionKey == sessionID else { throw URLError(.badServerResponse) }
             driverNumbers.insert(driver.driverNumber)
         }
         var resultsByNumber: [Int: [RaceResult]] = [:]
         var unmatched: [RaceDetailCandidate.UnmatchedResult] = []
         for result in results {
-            try Task.checkCancellation()
             guard result.sessionKey == sessionID else { throw URLError(.badServerResponse) }
             let value = RaceResult(position: result.position, didNotFinish: result.dnf,
                                    didNotStart: result.dns, isDisqualified: result.dsq)
@@ -77,8 +71,7 @@ nonisolated struct DemoRaceDetailProvider: RaceDetailRepository {
                 unmatched.append(.init(driverNumber: result.driverNumber, result: value))
             }
         }
-        let participants = try drivers.map { driver in
-            try Task.checkCancellation()
+        let participants = drivers.map { driver in
             // 같은 번호의 참가자가 중복되어도 각각에 모든 결과를 연결한다.
             return RaceDetailCandidate.Driver(driverNumber: driver.driverNumber, name: driver.fullName,
                                               acronym: driver.nameAcronym, teamName: driver.teamName,
@@ -90,10 +83,6 @@ nonisolated struct DemoRaceDetailProvider: RaceDetailRepository {
     private static func decodeRecords<Record: Decodable>(
         _ type: Record.Type, from data: Data
     ) throws -> [Record] {
-        try Task.checkCancellation()
-        let decoder = JSONDecoder()
-        let records = try decoder.decode([Record].self, from: data)
-        try Task.checkCancellation()
-        return records
+        try JSONDecoder().decode([Record].self, from: data)
     }
 }

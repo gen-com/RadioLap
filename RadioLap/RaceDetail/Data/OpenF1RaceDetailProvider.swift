@@ -20,6 +20,7 @@ nonisolated struct OpenF1RaceDetailProvider: RaceDetailRepository {
             let query = SessionQuery(sessionKey: sessionID)
             let driversData = try await client.request(OpenF1Request(path: .drivers, query: query))
             let resultsData = try await client.request(OpenF1Request(path: .sessionResult, query: query))
+            try Task.checkCancellation()
             let drivers = try Self.decodeRecords(OpenF1DriverDTO.self, from: driversData)
             let results = try Self.decodeRecords(OpenF1SessionResultDTO.self, from: resultsData)
             let candidate = try mapCandidate(sessionID: sessionID, drivers: drivers, results: results)
@@ -39,14 +40,12 @@ nonisolated struct OpenF1RaceDetailProvider: RaceDetailRepository {
     ) throws -> RaceDetailCandidate {
         var driverNumbers: Set<Int> = []
         for driver in drivers {
-            try Task.checkCancellation()
             guard driver.sessionKey == sessionID else { throw URLError(.badServerResponse) }
             driverNumbers.insert(driver.driverNumber)
         }
         var resultsByNumber: [Int: [RaceResult]] = [:]
         var unmatched: [RaceDetailCandidate.UnmatchedResult] = []
         for result in results {
-            try Task.checkCancellation()
             guard result.sessionKey == sessionID else { throw URLError(.badServerResponse) }
             let value = RaceResult(position: result.position, didNotFinish: result.dnf,
                                    didNotStart: result.dns, isDisqualified: result.dsq)
@@ -56,8 +55,7 @@ nonisolated struct OpenF1RaceDetailProvider: RaceDetailRepository {
                 unmatched.append(.init(driverNumber: result.driverNumber, result: value))
             }
         }
-        let participants = try drivers.map { driver in
-            try Task.checkCancellation()
+        let participants = drivers.map { driver in
             // 같은 번호의 참가자가 중복되어도 각각에 모든 결과를 연결한다.
             return RaceDetailCandidate.Driver(driverNumber: driver.driverNumber, name: driver.fullName,
                                               acronym: driver.nameAcronym, teamName: driver.teamName,
@@ -69,11 +67,7 @@ nonisolated struct OpenF1RaceDetailProvider: RaceDetailRepository {
     private static func decodeRecords<Record: Decodable>(
         _ type: Record.Type, from data: Data
     ) throws -> [Record] {
-        try Task.checkCancellation()
-        let decoder = JSONDecoder()
-        let records = try decoder.decode([Record].self, from: data)
-        try Task.checkCancellation()
-        return records
+        try JSONDecoder().decode([Record].self, from: data)
     }
 }
 
