@@ -6,28 +6,19 @@
 import SwiftUI
 
 /// 진입 정보와 화면 수명을 유지하고 조회·선택·재생·복귀 이벤트를 연결한다.
-struct DriverRadioView<Model: DriverRadioPresentation>: View {
+struct DriverRadioView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.timeZone) private var timeZone
-    @State private var viewModel: Model?
+    @State private var viewModel: (any DriverRadioPresentation)?
 
     private let race: Race
     private let driver: RaceDriver
-    private let initializeModel: () -> Model
+    private let component: DriverRadioComponent
 
-    init(viewModel: Model) {
-        race = viewModel.race
-        driver = viewModel.driver
-        _viewModel = State(initialValue: viewModel)
-        initializeModel = { viewModel }
-    }
-
-    init(race: Race, driver: RaceDriver, component: DriverRadioComponent)
-    where Model == DriverRadioViewModel {
+    init(race: Race, driver: RaceDriver, component: DriverRadioComponent) {
         self.race = race
         self.driver = driver
-        // SwiftUI가 View 값을 다시 만들 때 전용 재생 객체까지 재생성하지 않는다.
-        initializeModel = { component.viewModel(race: race, driver: driver) }
+        self.component = component
     }
 
     var body: some View {
@@ -59,7 +50,8 @@ struct DriverRadioView<Model: DriverRadioPresentation>: View {
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("driverRadio.\(race.sessionID).\(driver.driverNumber)")
         .task {
-            if viewModel == nil { viewModel = initializeModel() }
+            // SwiftUI가 View 값을 다시 만들 때 전용 재생 객체까지 재생성하지 않는다.
+            if viewModel == nil { viewModel = component.viewModel(race: race, driver: driver) }
             viewModel?.load()
         }
         .onDisappear { viewModel?.leave() }
@@ -70,7 +62,7 @@ struct DriverRadioView<Model: DriverRadioPresentation>: View {
     }
 
     @ViewBuilder
-    private func radioContent(_ model: Model) -> some View {
+    private func radioContent(_ model: any DriverRadioPresentation) -> some View {
         switch model.radioState {
         case .idle, .loading:
             ProgressView("라디오를 불러오는 중입니다")
