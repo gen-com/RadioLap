@@ -101,7 +101,7 @@ final class DriverRadioViewModelTests {
         }
     }
 
-    @Test("load 반복은 진행 중과 모든 완료 상태에서 재조회하지 않는다", arguments: Completion.allCases)
+    @Test("load 반복은 진행 중과 완료 상태에서 재조회하지 않는다", arguments: [Completion.content, .empty, .failed])
     func ignoresRepeatedLoad(_ result: Completion) async throws {
         try await withPresentation { presentation, useCase, _ in
             // Arrange
@@ -124,11 +124,40 @@ final class DriverRadioViewModelTests {
         }
     }
 
+    @Test("취소로 idle이 된 자료만 load로 다시 조회한다",
+          arguments: [RadioDataKind.radio, .laps, .positions, .stints])
+    func reloadsCancelledData(_ kind: RadioDataKind) async throws {
+        try await withPresentation { presentation, useCase, _ in
+            // Arrange
+            presentation.load()
+            for data in dataKinds {
+                let request = try await useCase.request(data)
+                try await complete(request, with: data == kind ? .cancelled : .content, using: useCase)
+            }
+            try await waitUntil {
+                dataKinds.allSatisfy { matches($0 == kind ? .cancelled : .content, for: $0, in: presentation) }
+            }
+
+            // Act
+            presentation.load()
+
+            // Assert
+            #expect(isLoading(kind, in: presentation))
+            let next = try await useCase.request(kind, at: 1)
+            #expect(next.sessionID == selectedRace.sessionID)
+            #expect(next.driverNumber == selectedDriver.driverNumber)
+            for other in dataKinds where other != kind {
+                #expect(matches(.content, for: other, in: presentation))
+            }
+            #expect(await useCase.requests.count == 5)
+        }
+    }
+
     // MARK: - 테스트: 재시도
 
-    @Test("retry는 조회 전·진행 중·성공 상태를 다시 요청하지 않는다",
-          arguments: [RadioDataKind.radio, .laps, .positions, .stints], [Completion.content, .empty])
-    func retriesOnlyFailedOrCancelled(_ kind: RadioDataKind, _ success: Completion) async throws {
+    @Test("retry는 조회 전·진행 중·성공·취소 후의 자료를 다시 요청하지 않는다",
+          arguments: [RadioDataKind.radio, .laps, .positions, .stints], [Completion.content, .empty, .cancelled])
+    func retriesOnlyFailed(_ kind: RadioDataKind, _ result: Completion) async throws {
         try await withPresentation { presentation, useCase, _ in
             // Arrange / Act
             presentation.retry(kind)
@@ -138,29 +167,29 @@ final class DriverRadioViewModelTests {
             for data in dataKinds { _ = try await useCase.request(data) }
             presentation.retry(kind)
             let request = try await useCase.request(kind)
-            try await complete(request, with: success, using: useCase)
-            try await waitUntil { matches(success, for: kind, in: presentation) }
+            try await complete(request, with: result, using: useCase)
+            try await waitUntil { matches(result, for: kind, in: presentation) }
             presentation.retry(kind)
             try await Task.sleep(for: .milliseconds(200))
 
             // Assert
             #expect(await useCase.requests.count == 4)
-            #expect(matches(success, for: kind, in: presentation))
+            #expect(matches(result, for: kind, in: presentation))
         }
     }
 
-    @Test("실패·취소된 자료만 재시도하고 다른 성공 자료를 보존한다",
-          arguments: [RadioDataKind.radio, .laps, .positions, .stints], [Completion.failed, .cancelled])
-    func retriesOneDataKind(_ kind: RadioDataKind, _ result: Completion) async throws {
+    @Test("실패한 자료만 재시도하고 다른 성공 자료를 보존한다",
+          arguments: [RadioDataKind.radio, .laps, .positions, .stints])
+    func retriesOneDataKind(_ kind: RadioDataKind) async throws {
         try await withPresentation { presentation, useCase, playback in
             // Arrange
             presentation.load()
             for data in dataKinds {
                 let request = try await useCase.request(data)
-                try await complete(request, with: data == kind ? result : .content, using: useCase)
+                try await complete(request, with: data == kind ? .failed : .content, using: useCase)
             }
             try await waitUntil {
-                dataKinds.allSatisfy { matches($0 == kind ? result : .content, for: $0, in: presentation) }
+                dataKinds.allSatisfy { matches($0 == kind ? .failed : .content, for: $0, in: presentation) }
             }
 
             // Act
@@ -461,8 +490,8 @@ final class DriverRadioViewModelTests {
             let lapRequest = try await useCase.request(.laps)
             let stintRequest = try await useCase.request(.stints)
             try await complete(lapRequest, with: .content, using: useCase)
-            try await complete(stintRequest, with: .cancelled, using: useCase)
-            try await waitUntil { presentation.lapsState == .loaded(inputLaps) && presentation.stintsState == .cancelled }
+            try await complete(stintRequest, with: .failed, using: useCase)
+            try await waitUntil { presentation.lapsState == .loaded(inputLaps) && matches(.failed, for: .stints, in: presentation) }
             let before = presentation.context(for: records[0].id)
 
             // Act
@@ -551,6 +580,10 @@ final class DriverRadioViewModelTests {
             // Assert: 응답을 완료하기 전에 취소 전달과 중지 명령을 확인한다.
             #expect(playback.commands == commands + [.stop])
             for request in requests { try await useCase.waitForCancellation(of: request) }
+            #expect(presentation.radioState == .idle)
+            #expect(presentation.lapsState == .idle)
+            #expect(presentation.positionsState == .idle)
+            #expect(presentation.stintsState == .idle)
             let radioState = presentation.radioState
             let lapsState = presentation.lapsState
             let positionsState = presentation.positionsState
@@ -635,7 +668,7 @@ private extension DriverRadioViewModelTests {
         case .content: .loaded(content)
         case .empty: .loaded([])
         case .failed: .failed(message: failureMessage(for: kind))
-        case .cancelled: .cancelled
+        case .cancelled: .idle
         }
     }
 
