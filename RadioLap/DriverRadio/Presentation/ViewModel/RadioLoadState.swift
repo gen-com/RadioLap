@@ -10,7 +10,8 @@ nonisolated enum RadioLoadState<Value: Equatable & Sendable>: Equatable, Sendabl
     case idle
     case loading
     case loaded(Value)
-    case failed
+    /// 조회 실패와 사용자 안내.
+    case failed(message: String)
     case cancelled
 }
 

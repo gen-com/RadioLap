@@ -132,16 +132,26 @@ final class DriverRadioViewModel: DriverRadioPresentation {
     ) {
         tasks[kind]?.cancel()
         self[keyPath: state] = .loading
+        let message = failureMessage(for: kind)
         tasks[kind] = Task { [weak self] in
             guard !Task.isCancelled else { return }
             let result: RadioLoadState<Value>
             do { result = .loaded(try await fetch()) }
             catch is CancellationError { result = .cancelled }
-            catch { result = .failed }
+            catch { result = .failed(message: message) }
             // 취소된 작업은 현재 상태뿐 아니라 다음 요청의 작업 참조도 변경하지 않는다.
             guard !Task.isCancelled, let self, !self.hasLeft else { return }
             self[keyPath: state] = result
             self.tasks[kind] = nil
+        }
+    }
+
+    private func failureMessage(for kind: RadioDataKind) -> String {
+        switch kind {
+        case .radio: "라디오 정보를 불러오지 못했습니다. 다시 시도해주세요."
+        case .laps: "랩 정보를 불러오지 못했습니다. 다시 시도해주세요."
+        case .positions: "순위 정보를 불러오지 못했습니다. 다시 시도해주세요."
+        case .stints: "타이어 정보를 불러오지 못했습니다. 다시 시도해주세요."
         }
     }
 }
