@@ -426,7 +426,7 @@ final class DriverRadioViewModelTests {
             try await complete(positionRequest, with: .content, using: useCase)
             try await complete(stintRequest, with: .empty, using: useCase)
             try await waitUntil {
-                presentation.lapsState == .failed && presentation.positionsState == .loaded(inputPositions)
+                presentation.lapsState == .failed(message: failureMessage(for: .laps)) && presentation.positionsState == .loaded(inputPositions)
                     && presentation.stintsState == .loaded([])
             }
 
@@ -623,19 +623,28 @@ private extension DriverRadioViewModelTests {
         switch kind {
         case .radio:
             guard let records = try? radioRecords() else { return false }
-            return presentation.radioState == state(result, content: records)
-        case .laps: return presentation.lapsState == state(result, content: laps)
-        case .positions: return presentation.positionsState == state(result, content: positions)
-        case .stints: return presentation.stintsState == state(result, content: stints)
+            return presentation.radioState == state(result, for: kind, content: records)
+        case .laps: return presentation.lapsState == state(result, for: kind, content: laps)
+        case .positions: return presentation.positionsState == state(result, for: kind, content: positions)
+        case .stints: return presentation.stintsState == state(result, for: kind, content: stints)
         }
     }
 
-    func state<Value>(_ result: Completion, content: [Value]) -> RadioLoadState<[Value]> where Value: Equatable & Sendable {
+    func state<Value>(_ result: Completion, for kind: RadioDataKind, content: [Value]) -> RadioLoadState<[Value]> where Value: Equatable & Sendable {
         switch result {
         case .content: .loaded(content)
         case .empty: .loaded([])
-        case .failed: .failed
+        case .failed: .failed(message: failureMessage(for: kind))
         case .cancelled: .cancelled
+        }
+    }
+
+    func failureMessage(for kind: RadioDataKind) -> String {
+        switch kind {
+        case .radio: "라디오 정보를 불러오지 못했습니다. 다시 시도해주세요."
+        case .laps: "랩 정보를 불러오지 못했습니다. 다시 시도해주세요."
+        case .positions: "순위 정보를 불러오지 못했습니다. 다시 시도해주세요."
+        case .stints: "타이어 정보를 불러오지 못했습니다. 다시 시도해주세요."
         }
     }
 
