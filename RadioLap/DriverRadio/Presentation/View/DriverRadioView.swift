@@ -34,7 +34,7 @@ struct DriverRadioView: View {
                         RadioDataStatusView(title: "랩", state: viewModel.lapsState) { viewModel.retry(.laps) }
                         RadioDataStatusView(title: "순위", state: viewModel.positionsState) { viewModel.retry(.positions) }
                         RadioDataStatusView(title: "타이어", state: viewModel.stintsState) { viewModel.retry(.stints) }
-                        radioContent(viewModel)
+                        RadioListView(viewModel: viewModel)
                     }
                 } else {
                     ProgressView("라디오를 불러오는 중입니다")
@@ -60,27 +60,31 @@ struct DriverRadioView: View {
             viewModel?.deactivate()
         }
     }
+}
 
-    @ViewBuilder
-    private func radioContent(_ model: any DriverRadioPresentation) -> some View {
-        switch model.radioState {
+/// 교신 조회 상태에 맞춰 진행·실패·빈 결과·교신 목록을 표시하고 재시도·선택·재생 이벤트를 연결한다.
+private struct RadioListView: View {
+    let viewModel: any DriverRadioPresentation
+
+    var body: some View {
+        switch viewModel.radioState {
         case .idle, .loading:
             ProgressView("라디오를 불러오는 중입니다")
         case .failed, .cancelled:
-            RadioDataStatusView(title: "라디오", state: model.radioState) { model.retry(.radio) }
+            RadioDataStatusView(title: "라디오", state: viewModel.radioState) { viewModel.retry(.radio) }
         case .loaded(let records):
             if records.isEmpty {
                 Text("공개된 라디오 기록이 없습니다")
                     .foregroundStyle(.secondary).padding(.vertical, 24)
             } else {
                 ForEach(records) { record in
-                    let context = model.context(for: record.id)
+                    let context = viewModel.context(for: record.id)
                     RadioCardView(record: record, lap: context?.lap,
-                                  expanded: model.selectedRadioID == record.id,
-                                  onSelect: { model.selectRadio(record.id) }) {
-                        RadioPlaybackView(state: model.playbackState, position: model.playbackPosition,
-                                          duration: model.playbackDuration, onPlay: { model.play() },
-                                          onPause: { model.pause() })
+                                  expanded: viewModel.selectedRadioID == record.id,
+                                  onSelect: { viewModel.selectRadio(record.id) }) {
+                        RadioPlaybackView(state: viewModel.playbackState, position: viewModel.playbackPosition,
+                                          duration: viewModel.playbackDuration, onPlay: { viewModel.play() },
+                                          onPause: { viewModel.pause() })
                         if let context {
                             RadioContextView(context: context, recordedAt: record.recordedAt)
                         }
