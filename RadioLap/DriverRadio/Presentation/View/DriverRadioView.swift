@@ -7,7 +7,6 @@ import SwiftUI
 
 /// 진입 정보와 화면 수명을 유지하고 조회·선택·재생·복귀 이벤트를 연결한다.
 struct DriverRadioView<Model: DriverRadioPresentation>: View {
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.timeZone) private var timeZone
     @State private var viewModel: Model?
@@ -34,17 +33,6 @@ struct DriverRadioView<Model: DriverRadioPresentation>: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
-                Button {
-                    viewModel?.leave()
-                    dismiss()
-                } label: {
-                    Label(race.name, systemImage: "chevron.left")
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("driverRadio.back")
-
                 DriverRadioHeaderView(race: race, driver: driver)
 
                 if let viewModel {
@@ -68,8 +56,7 @@ struct DriverRadioView<Model: DriverRadioPresentation>: View {
             .frame(maxWidth: .infinity)
         }
         .background(Color(.systemBackground))
-        .navigationBarBackButtonHidden()
-        .toolbar(.hidden, for: .navigationBar)
+        .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("driverRadio.\(race.sessionID).\(driver.driverNumber)")
         .task {
             if viewModel == nil { viewModel = initializeModel() }

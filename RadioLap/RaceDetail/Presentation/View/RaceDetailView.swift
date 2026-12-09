@@ -36,6 +36,7 @@ struct RaceDetailView: View {
             .frame(maxWidth: .infinity)
         }
         .background(Color(.systemBackground))
+        .navigationTitle(viewModel.race.name)
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("raceDetail.\(viewModel.race.sessionID)")
         .task {
