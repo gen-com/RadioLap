@@ -605,6 +605,58 @@ final class DriverRadioViewModelTests {
             }
         }
     }
+
+    @Test("이탈 뒤 load는 조회 중이던 자료만 다시 조회한다",
+          arguments: [RadioDataKind.radio, .laps, .positions, .stints])
+    func reloadsAfterLeaving(_ kind: RadioDataKind) async throws {
+        try await withPresentation { presentation, useCase, _ in
+            // Arrange: 한 자료만 조회 중인 채로 이탈한다.
+            presentation.load()
+            for data in dataKinds where data != kind {
+                let request = try await useCase.request(data)
+                try await complete(request, with: .content, using: useCase)
+            }
+            let pending = try await useCase.request(kind)
+            try await waitUntil {
+                dataKinds.allSatisfy { $0 == kind || matches(.content, for: $0, in: presentation) }
+            }
+            presentation.leave()
+            try await useCase.waitForCancellation(of: pending)
+
+            // Act
+            presentation.load()
+
+            // Assert
+            #expect(isLoading(kind, in: presentation))
+            let next = try await useCase.request(kind, at: 1)
+            #expect(next.sessionID == selectedRace.sessionID)
+            #expect(next.driverNumber == selectedDriver.driverNumber)
+            for other in dataKinds where other != kind {
+                #expect(matches(.content, for: other, in: presentation))
+            }
+            #expect(await useCase.requests.count == 5)
+        }
+    }
+
+    @Test("이탈 뒤에도 교신을 선택하고 재생을 요청할 수 있다")
+    func acceptsSelectionAfterLeaving() async throws {
+        try await withPresentation { presentation, useCase, playback in
+            // Arrange
+            let records = try await loadRadio(in: presentation, using: useCase)
+            presentation.selectRadio(records[0].id)
+            presentation.leave()
+            #expect(presentation.selectedRadioID == nil)
+            let commands = playback.commands
+
+            // Act
+            presentation.selectRadio(records[0].id)
+            presentation.play()
+
+            // Assert
+            #expect(presentation.selectedRadioID == records[0].id)
+            #expect(playback.commands == commands + [.stop, .play(records[0].recordingURL)])
+        }
+    }
 }
 
 // MARK: - 입력과 자료별 기대값
