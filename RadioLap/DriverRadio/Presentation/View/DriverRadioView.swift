@@ -70,7 +70,7 @@ private struct RadioListView: View {
         switch viewModel.radioState {
         case .idle, .loading:
             ProgressView("라디오를 불러오는 중입니다")
-        case .failed, .cancelled:
+        case .failed:
             RadioDataStatusView(title: "라디오", state: viewModel.radioState) { viewModel.retry(.radio) }
         case .loaded(let records):
             if records.isEmpty {
@@ -120,26 +120,12 @@ private struct RadioDataStatusView<Value: Equatable & Sendable>: View {
         case .idle, .loading:
             ProgressView("\(title) 정보를 불러오는 중입니다").font(.subheadline)
         case .failed(let message):
-            RadioRetryView(message: message, retryTitle: "\(title) 다시 불러오기", onRetry: onRetry)
-        case .cancelled:
-            RadioRetryView(message: "\(title) 정보 불러오기가 취소되었습니다",
-                           retryTitle: "\(title) 다시 불러오기", onRetry: onRetry)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(message).font(.subheadline)
+                Button("\(title) 다시 시도", action: onRetry).frame(minHeight: 44)
+            }
         case .loaded:
             EmptyView()
-        }
-    }
-}
-
-/// 조회하지 못한 자료의 안내와 다시 불러오기 동작을 표시한다.
-private struct RadioRetryView: View {
-    let message: String
-    let retryTitle: String
-    let onRetry: () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(message).font(.subheadline)
-            Button(retryTitle, action: onRetry).frame(minHeight: 44)
         }
     }
 }

@@ -30,9 +30,9 @@ protocol DriverRadioPresentation: AnyObject, Observable {
     /// 확인된 전체 길이(초). 모르면 nil이다.
     var playbackDuration: TimeInterval? { get }
 
-    /// 최초 네 조회를 독립적으로 시작한다. 반복 호출로 재조회하지 않는다.
+    /// idle인 자료의 조회를 독립적으로 시작한다. 진행 중이거나 완료된 자료는 다시 조회하지 않는다.
     func load()
-    /// 실패·취소된 지정 자료만 재요청하고 다른 자료·선택·재생은 유지한다.
+    /// 실패한 지정 자료만 재요청하고 다른 자료·선택·재생은 유지한다.
     func retry(_ data: RadioDataKind)
     /// 같은 교신은 접고 다른 교신은 선택하며 기존 재생을 중지·초기화한다.
     /// 목록에 없는 식별자는 무시하고 자동 재생하지 않는다.
@@ -44,7 +44,7 @@ protocol DriverRadioPresentation: AnyObject, Observable {
     func pause()
     /// 앱 비활성화를 전달한다. 화면의 조회 자료와 선택은 유지한다.
     func deactivate()
-    /// 조회를 취소·무효화하고 재생을 중지·초기화한다. 작업 종료를 기다리지 않는다.
+    /// 조회를 취소·무효화해 조회 중이던 자료를 idle로 돌리고 재생을 중지·초기화한다. 작업 종료를 기다리지 않는다.
     func leave()
     /// 현재 교신의 기록 시각과 성공 자료로 동기 계산한다. 목록에 없을 때만 nil이다.
     /// 조회·선택·재생을 변경하지 않으며 성공 자료 미준비는 nil, 정상 빈 자료는 []로 전달한다.

@@ -25,7 +25,6 @@ final class DriverRadioViewModel: DriverRadioPresentation {
     private let useCase: any DriverRadioUseCase
     private let playback: any RadioPlayback
     @ObservationIgnored private var tasks: [RadioDataKind: Task<Void, Never>] = [:]
-    @ObservationIgnored private var hasLoaded = false
     @ObservationIgnored private var hasLeft = false
 
     init(race: Race, driver: RaceDriver, useCase: any DriverRadioUseCase, playback: any RadioPlayback) {
@@ -36,9 +35,11 @@ final class DriverRadioViewModel: DriverRadioPresentation {
     }
 
     func load() {
-        guard !hasLoaded, !hasLeft else { return }
-        hasLoaded = true
-        for kind in [RadioDataKind.radio, .laps, .positions, .stints] { request(kind) }
+        guard !hasLeft else { return }
+        if radioState == .idle { request(.radio) }
+        if lapsState == .idle { request(.laps) }
+        if positionsState == .idle { request(.positions) }
+        if stintsState == .idle { request(.stints) }
     }
 
     func retry(_ data: RadioDataKind) {
@@ -82,10 +83,10 @@ final class DriverRadioViewModel: DriverRadioPresentation {
         hasLeft = true
         for task in tasks.values { task.cancel() }
         tasks.removeAll()
-        if case .loading = radioState { radioState = .cancelled }
-        if case .loading = lapsState { lapsState = .cancelled }
-        if case .loading = positionsState { positionsState = .cancelled }
-        if case .loading = stintsState { stintsState = .cancelled }
+        if case .loading = radioState { radioState = .idle }
+        if case .loading = lapsState { lapsState = .idle }
+        if case .loading = positionsState { positionsState = .idle }
+        if case .loading = stintsState { stintsState = .idle }
         selectedRadioID = nil
         playback.stop()
     }
@@ -104,10 +105,8 @@ final class DriverRadioViewModel: DriverRadioPresentation {
     }
 
     private func canRetry<Value>(_ state: RadioLoadState<Value>) -> Bool {
-        switch state {
-        case .failed, .cancelled: true
-        case .idle, .loading, .loaded: false
-        }
+        if case .failed = state { return true }
+        return false
     }
 
     private func request(_ kind: RadioDataKind) {
@@ -137,7 +136,7 @@ final class DriverRadioViewModel: DriverRadioPresentation {
             guard !Task.isCancelled else { return }
             let result: RadioLoadState<Value>
             do { result = .loaded(try await fetch()) }
-            catch is CancellationError { result = .cancelled }
+            catch is CancellationError { result = .idle }
             catch { result = .failed(message: message) }
             // 취소된 작업은 현재 상태뿐 아니라 다음 요청의 작업 참조도 변경하지 않는다.
             guard !Task.isCancelled, let self, !self.hasLeft else { return }
