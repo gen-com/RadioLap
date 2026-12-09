@@ -657,6 +657,20 @@ final class DriverRadioViewModelTests {
             #expect(playback.commands == commands + [.stop, .play(records[0].recordingURL)])
         }
     }
+
+    @Test("실행 전에 취소된 조회는 UseCase를 호출하지 않는다")
+    func skipsRequestsCancelledBeforeStart() async throws {
+        try await withPresentation { presentation, useCase, _ in
+            // Act: 조회 작업이 실행되기 전에 이탈해 네 조회를 취소한 뒤 다시 조회한다.
+            presentation.load()
+            presentation.leave()
+            presentation.load()
+
+            // Assert: 두 번째 조회의 네 요청만 UseCase에 도착한다.
+            for kind in dataKinds { _ = try await useCase.request(kind) }
+            #expect(await useCase.requests.count == 4)
+        }
+    }
 }
 
 // MARK: - 입력과 자료별 기대값
