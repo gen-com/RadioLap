@@ -45,6 +45,7 @@ protocol DriverRadioPresentation: AnyObject, Observable {
     /// 앱 비활성화를 전달한다. 화면의 조회 자료와 선택은 유지한다.
     func deactivate()
     /// 조회를 취소·무효화해 조회 중이던 자료를 idle로 돌리고 재생을 중지·초기화한다. 작업 종료를 기다리지 않는다.
+    /// 이후에도 load()로 다시 조회할 수 있다.
     func leave()
     /// 현재 교신의 기록 시각과 성공 자료로 동기 계산한다. 목록에 없을 때만 nil이다.
     /// 조회·선택·재생을 변경하지 않으며 성공 자료 미준비는 nil, 정상 빈 자료는 []로 전달한다.

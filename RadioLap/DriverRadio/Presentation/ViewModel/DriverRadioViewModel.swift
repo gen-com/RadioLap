@@ -25,7 +25,6 @@ final class DriverRadioViewModel: DriverRadioPresentation {
     private let useCase: any DriverRadioUseCase
     private let playback: any RadioPlayback
     @ObservationIgnored private var tasks: [RadioDataKind: Task<Void, Never>] = [:]
-    @ObservationIgnored private var hasLeft = false
 
     init(race: Race, driver: RaceDriver, useCase: any DriverRadioUseCase, playback: any RadioPlayback) {
         self.race = race
@@ -35,7 +34,6 @@ final class DriverRadioViewModel: DriverRadioPresentation {
     }
 
     func load() {
-        guard !hasLeft else { return }
         if radioState == .idle { request(.radio) }
         if lapsState == .idle { request(.laps) }
         if positionsState == .idle { request(.positions) }
@@ -43,7 +41,6 @@ final class DriverRadioViewModel: DriverRadioPresentation {
     }
 
     func retry(_ data: RadioDataKind) {
-        guard !hasLeft else { return }
         let allowed: Bool
         switch data {
         case .radio: allowed = canRetry(radioState)
@@ -55,13 +52,13 @@ final class DriverRadioViewModel: DriverRadioPresentation {
     }
 
     func selectRadio(_ id: RadioRecordID) {
-        guard !hasLeft, records.contains(where: { $0.id == id }) else { return }
+        guard records.contains(where: { $0.id == id }) else { return }
         playback.stop()
         selectedRadioID = selectedRadioID == id ? nil : id
     }
 
     func play() {
-        guard !hasLeft, let selected = records.first(where: { $0.id == selectedRadioID }) else { return }
+        guard let selected = records.first(where: { $0.id == selectedRadioID }) else { return }
         switch playback.state {
         case .idle, .ended, .failed: playback.play(url: selected.recordingURL)
         case .paused: playback.resume()
@@ -70,17 +67,14 @@ final class DriverRadioViewModel: DriverRadioPresentation {
     }
 
     func pause() {
-        guard !hasLeft else { return }
         playback.pause()
     }
 
     func deactivate() {
-        guard !hasLeft else { return }
         playback.deactivate()
     }
 
     func leave() {
-        hasLeft = true
         for task in tasks.values { task.cancel() }
         tasks.removeAll()
         if case .loading = radioState { radioState = .idle }
@@ -139,7 +133,7 @@ final class DriverRadioViewModel: DriverRadioPresentation {
             catch is CancellationError { result = .idle }
             catch { result = .failed(message: message) }
             // 취소된 작업은 현재 상태뿐 아니라 다음 요청의 작업 참조도 변경하지 않는다.
-            guard !Task.isCancelled, let self, !self.hasLeft else { return }
+            guard !Task.isCancelled, let self else { return }
             self[keyPath: state] = result
             self.tasks[kind] = nil
         }
