@@ -41,14 +41,8 @@ final class DriverRadioViewModel: DriverRadioPresentation {
     }
 
     func retry(_ data: RadioDataKind) {
-        let allowed: Bool
-        switch data {
-        case .radio: allowed = canRetry(radioState)
-        case .laps: allowed = canRetry(lapsState)
-        case .positions: allowed = canRetry(positionsState)
-        case .stints: allowed = canRetry(stintsState)
-        }
-        if allowed { request(data) }
+        guard canRetry(data) else { return }
+        request(data)
     }
 
     func selectRadio(_ id: RadioRecordID) {
@@ -75,12 +69,7 @@ final class DriverRadioViewModel: DriverRadioPresentation {
     }
 
     func leave() {
-        for task in tasks.values { task.cancel() }
-        tasks.removeAll()
-        if case .loading = radioState { radioState = .idle }
-        if case .loading = lapsState { lapsState = .idle }
-        if case .loading = positionsState { positionsState = .idle }
-        if case .loading = stintsState { stintsState = .idle }
+        cancelRequests()
         selectedRadioID = nil
         playback.stop()
     }
@@ -98,9 +87,29 @@ final class DriverRadioViewModel: DriverRadioPresentation {
         return nil
     }
 
-    private func canRetry<Value>(_ state: RadioLoadState<Value>) -> Bool {
+    /// 실패한 자료만 다시 요청할 수 있다.
+    private func canRetry(_ kind: RadioDataKind) -> Bool {
+        switch kind {
+        case .radio: isFailed(radioState)
+        case .laps: isFailed(lapsState)
+        case .positions: isFailed(positionsState)
+        case .stints: isFailed(stintsState)
+        }
+    }
+
+    private func isFailed<Value>(_ state: RadioLoadState<Value>) -> Bool {
         if case .failed = state { return true }
         return false
+    }
+
+    /// 진행 중인 조회를 모두 취소하고 조회 중이던 자료를 idle로 돌린다.
+    private func cancelRequests() {
+        for task in tasks.values { task.cancel() }
+        tasks.removeAll()
+        if case .loading = radioState { radioState = .idle }
+        if case .loading = lapsState { lapsState = .idle }
+        if case .loading = positionsState { positionsState = .idle }
+        if case .loading = stintsState { stintsState = .idle }
     }
 
     private func request(_ kind: RadioDataKind) {
@@ -125,17 +134,29 @@ final class DriverRadioViewModel: DriverRadioPresentation {
     ) {
         tasks[kind]?.cancel()
         self[keyPath: state] = .loading
-        let message = failureMessage(for: kind)
         tasks[kind] = Task { [weak self] in
             guard !Task.isCancelled else { return }
-            let result: RadioLoadState<Value>
-            do { result = .loaded(try await fetch()) }
-            catch is CancellationError { result = .idle }
-            catch { result = .failed(message: message) }
+
+            let result: Result<Value, any Error>
+            do {
+                result = .success(try await fetch())
+            } catch {
+                result = .failure(error)
+            }
+
             // 취소된 작업은 현재 상태뿐 아니라 다음 요청의 작업 참조도 변경하지 않는다.
             guard !Task.isCancelled, let self else { return }
-            self[keyPath: state] = result
+            self[keyPath: state] = self.loadState(for: result, kind: kind)
             self.tasks[kind] = nil
+        }
+    }
+
+    /// 조회 결과를 화면 상태로 바꾼다. 취소는 실패 안내 없이 idle로 돌린다.
+    private func loadState<Value>(for result: Result<Value, any Error>, kind: RadioDataKind) -> RadioLoadState<Value> {
+        switch result {
+        case .success(let value): .loaded(value)
+        case .failure(is CancellationError): .idle
+        case .failure: .failed(message: failureMessage(for: kind))
         }
     }
 
