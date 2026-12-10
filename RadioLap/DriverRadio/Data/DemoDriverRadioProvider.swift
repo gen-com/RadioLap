@@ -79,15 +79,13 @@ nonisolated struct DemoDriverRadioProvider: DriverRadioRepository {
             let decoder = JSONDecoder.driverRadioResponses()
             var selected: [Data] = []
             for row in rows {
-                try Task.checkCancellation()
                 let rowData = try JSONSerialization.data(withJSONObject: row)
                 let identity = try decoder.decode(RecordIdentity.self, from: rowData)
                 guard identity.sessionKey == sessionID else { throw URLError(.badServerResponse) }
                 if identity.driverNumber == driverNumber { selected.append(rowData) }
             }
             let result = try selected.map { rowData in
-                try Task.checkCancellation()
-                return transform(try decoder.decode(Record.self, from: rowData))
+                transform(try decoder.decode(Record.self, from: rowData))
             }
             try Task.checkCancellation()
             return result
@@ -111,7 +109,6 @@ nonisolated struct DemoDriverRadioProvider: DriverRadioRepository {
     }
 
     private static func read(_ name: String, bundle: Bundle) throws -> Data {
-        try Task.checkCancellation()
         guard let url = bundle.url(forResource: name, withExtension: "json") else { throw CocoaError(.fileNoSuchFile) }
         return try Data(contentsOf: url)
     }

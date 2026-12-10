@@ -51,9 +51,7 @@ nonisolated struct OpenF1DriverRadioProvider: DriverRadioRepository {
             let data = try await client.request(OpenF1Request(path: path, query: query))
             try Task.checkCancellation()
             let records = try JSONDecoder.driverRadioResponses().decode([Record].self, from: data)
-            try Task.checkCancellation()
             let result = try records.map { record in
-                try Task.checkCancellation()
                 guard record.sessionKey == sessionID, record.driverNumber == driverNumber
                 else { throw URLError(.badServerResponse) }
                 return transform(record)
