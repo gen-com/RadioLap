@@ -45,17 +45,8 @@ nonisolated struct DriverRadioInteractor: DriverRadioUseCase {
     func resolveContext(recordedAt: Date, laps: [DriverLap]?, positions: [DriverPosition]?,
                         stints: [DriverStint]?) -> RadioContext {
         let lap = resolveLap(at: recordedAt, laps: laps)
-        let position: PositionContext
-        if let positions {
-            if let latest = positions.filter({ $0.recordedAt <= recordedAt }).max(by: { $0.recordedAt < $1.recordedAt }) {
-                position = .recorded(position: latest.position, recordedAt: latest.recordedAt)
-            } else {
-                position = .unavailable
-            }
-        } else {
-            position = .notLoaded
-        }
-        return RadioContext(lap: lap, position: position, tyre: resolveTyre(lap: lap, stints: stints))
+        return RadioContext(lap: lap, position: resolvePosition(at: recordedAt, positions: positions),
+                            tyre: resolveTyre(lap: lap, stints: stints))
     }
 
     private func query<Value: Sendable>(load: () async throws -> [Value],
@@ -115,35 +106,52 @@ nonisolated struct DriverRadioInteractor: DriverRadioUseCase {
         return unique
     }
 
+    /// 기록 시각 이전 또는 같은 시각의 가장 최근 순위를 연결한다.
+    private func resolvePosition(at date: Date, positions: [DriverPosition]?) -> PositionContext {
+        guard let positions else { return .notLoaded }
+        let recorded = positions.filter { $0.recordedAt <= date }
+        guard let latest = recorded.max(by: { $0.recordedAt < $1.recordedAt }) else { return .unavailable }
+        return .recorded(position: latest.position, recordedAt: latest.recordedAt)
+    }
+
     private func resolveLap(at date: Date, laps: [DriverLap]?) -> LapContext {
         guard let laps else { return .notLoaded }
-        var current: [(number: Int, start: Date, end: Date)] = []
-        var last: (number: Int, end: Date)?
-        var lastIsConflicting = false
-        for lap in laps {
-            guard let start = lap.startsAt, let duration = lap.duration, duration > 0 else { continue }
+        let intervals = lapIntervals(laps)
+        return currentLap(at: date, in: intervals) ?? lastCompletedLap(at: date, in: intervals) ?? .unavailable
+    }
+
+    /// 시작과 종료 시각을 구성할 수 있는 랩의 구간.
+    private struct LapInterval {
+        let number: Int
+        let start: Date
+        let end: Date
+    }
+
+    /// 시작 시각과 0보다 큰 소요 시간이 있는 랩만 구간으로 만든다.
+    private func lapIntervals(_ laps: [DriverLap]) -> [LapInterval] {
+        laps.compactMap { lap in
+            guard let start = lap.startsAt, let duration = lap.duration, duration > 0 else { return nil }
             let end = start.addingTimeInterval(duration)
-            guard end.timeIntervalSinceReferenceDate.isFinite else { continue }
-            if start <= date, date < end { current.append((lap.number, start, end)) }
-            guard end <= date else { continue }
-            if let previous = last {
-                if end == previous.end {
-                    lastIsConflicting = true
-                } else if end > previous.end {
-                    last = (lap.number, end)
-                    lastIsConflicting = false
-                }
-            } else {
-                last = (lap.number, end)
-            }
+            guard end.timeIntervalSinceReferenceDate.isFinite else { return nil }
+            return LapInterval(number: lap.number, start: start, end: end)
         }
-        if current.count > 1 { return .conflicting }
-        if let current = current.first {
-            return .current(number: current.number, startsAt: current.start, endsAt: current.end)
-        }
-        if lastIsConflicting { return .conflicting }
-        if let last { return .lastCompleted(number: last.number, endsAt: last.end) }
-        return .unavailable
+    }
+
+    /// 기록 시각이 시작 이상·종료 미만인 랩. 여럿이면 충돌이고 없으면 nil이다.
+    private func currentLap(at date: Date, in intervals: [LapInterval]) -> LapContext? {
+        let current = intervals.filter { $0.start <= date && date < $0.end }
+        guard let lap = current.first else { return nil }
+        guard current.count == 1 else { return .conflicting }
+        return .current(number: lap.number, startsAt: lap.start, endsAt: lap.end)
+    }
+
+    /// 기록 시각 이전 또는 같은 시각에 끝난 가장 최근 랩. 종료 시각이 같은 랩이 여럿이면 충돌이고 없으면 nil이다.
+    private func lastCompletedLap(at date: Date, in intervals: [LapInterval]) -> LapContext? {
+        let completed = intervals.filter { $0.end <= date }
+        guard let latestEnd = completed.map(\.end).max() else { return nil }
+        let latest = completed.filter { $0.end == latestEnd }
+        guard latest.count == 1 else { return .conflicting }
+        return .lastCompleted(number: latest[0].number, endsAt: latestEnd)
     }
 
     private func resolveTyre(lap: LapContext, stints: [DriverStint]?) -> TyreContext {
@@ -155,17 +163,17 @@ nonisolated struct DriverRadioInteractor: DriverRadioUseCase {
         case .notLoaded, .unavailable, .conflicting: return .lapUnavailable
         }
         guard let stints else { return .stintsNotLoaded }
-        var compounds: Set<String> = []
-        var incomplete = false
-        for stint in stints {
-            guard let start = stint.startLap, let end = stint.endLap,
-                  start <= end, start <= number, number <= end else { continue }
-            if let compound = stint.compound { compounds.insert(compound) }
-            else { incomplete = true }
-        }
+        let covering = stints.filter { covers($0, lap: number) }
+        let compounds = Set(covering.compactMap(\.compound))
         if compounds.count > 1 { return .conflicting }
-        if incomplete { return .incomplete }
+        if covering.contains(where: { $0.compound == nil }) { return .incomplete }
         guard let compound = compounds.first else { return .unavailable }
         return isCurrent ? .current(compound: compound) : .lastCompleted(compound: compound)
+    }
+
+    /// 시작·종료 랩이 모두 있고 역전되지 않은 스틴트가 해당 랩을 포함하는지 확인한다.
+    private func covers(_ stint: DriverStint, lap number: Int) -> Bool {
+        guard let start = stint.startLap, let end = stint.endLap else { return false }
+        return start <= end && start <= number && number <= end
     }
 }
