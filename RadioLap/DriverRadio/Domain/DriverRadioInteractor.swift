@@ -78,6 +78,10 @@ nonisolated struct DriverRadioInteractor: DriverRadioUseCase {
         }
     }
 
+    private enum RadioError: Error {
+        case conflictingRecord
+    }
+
     /// 같은 키의 레코드가 모두 같으면 하나로 합친다. 값이 다른 레코드가 있으면 실패한다.
     private func mergeDuplicates<Key: Hashable, Record: Equatable>(
         _ records: [Record], by key: KeyPath<Record, Key>
@@ -85,7 +89,7 @@ nonisolated struct DriverRadioInteractor: DriverRadioUseCase {
         var merged: [Key: Record] = [:]
         for record in records {
             if let previous = merged[record[keyPath: key]], previous != record {
-                throw URLError(.badServerResponse)
+                throw RadioError.conflictingRecord
             }
             merged[record[keyPath: key]] = record
         }
