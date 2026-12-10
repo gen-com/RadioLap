@@ -4,7 +4,7 @@
 
 ## 책임과 입출력
 
-하나의 Repository에 네 개의 독립적인 조회를 둡니다. DemoDriverRadioProvider와 OpenF1DriverRadioProvider는 각각 파일·API 공급을 담당하고 공통 Decodable DTO로 같은 필드 해석 규칙을 적용하고 각각 Domain 모델로 변환합니다. 구현 상태와 실행한 검증 결과는 구분합니다.
+하나의 Repository에 네 개의 독립적인 조회를 둡니다. DemoDriverRadioProvider와 OpenF1DriverRadioProvider는 각각 파일·API 공급을 담당하고 공통 Decodable DTO로 같은 필드 해석 규칙을 적용하고 각각 Domain 모델로 변환합니다.
 
 ```swift
 protocol DriverRadioRepository: Sendable {
@@ -124,9 +124,9 @@ API가 올바른 필드 값을 제공한다는 전제로 DTO의 자동 Decodable
 
 Repository 검증은 요청 입력, 외부 응답 해석·변환, 부재와 중복 보존, 요청 대상 확인, 독립적인 빈 결과·실패·취소를 대상으로 합니다. 중복 통합·충돌·정렬·시점 연결은 UseCase 검증으로 나눕니다.
 
-데모의 정상·빈 결과는 저장한 원본 자료로 확인하고, 오류·충돌·취소는 별도 테스트 자료와 대역으로 검증합니다. 입력 해석·데모 공급 기준의 합의와 완료기준·테스트·구현 완료를 구분합니다.
+데모의 정상·빈 결과는 저장한 원본 자료로 확인하고, 오류·충돌·취소는 별도 테스트 자료와 대역으로 검증합니다.
 
-Repository 테스트와 자료는 [테스트 디렉토리](../../../RadioLapTests/DriverRadio/)에 작성했습니다. 데모 Repository 테스트는 주입한 JSON 입력에 대한 반환 모델·오류를 검증합니다. 자료별 공급 함수는 테스트 준비 단계에서 주입합니다. Provider와 앱 선언을 테스트 타깃에 연결해 컴파일·테스트를 통과했습니다. 데모를 화면에 연결한 단계에서 원본 자료의 정상·빈 라디오 조회를 시뮬레이터로 확인했습니다. 이후 실제 API 연결에서도 교신 조회·상황 표시와 재생 상태·진행을 확인했습니다. 이 화면 확인은 최근 요청 조립 변경 전의 기록이며, 변경 후 자동 테스트 결과와 구분합니다. 네트워크 자동 테스트는 전송 함수 대역을 사용하며 실제 URLSession의 취소·시간 제한 동작을 검증한 것은 아닙니다.
+Repository 테스트와 자료는 [테스트 디렉토리](../../../RadioLapTests/DriverRadio/)에 있습니다. 데모 Repository 테스트는 주입한 JSON 입력에 대한 반환 모델·오류를 검증합니다. 자료별 공급 함수는 테스트 준비 단계에서 주입합니다. 네트워크 자동 테스트는 전송 함수 대역을 사용하며 실제 URLSession의 취소·시간 제한 동작은 검증하지 않습니다.
 
 ## 실제 API 공급
 
