@@ -18,57 +18,28 @@ nonisolated struct DriverRadioInteractor: DriverRadioUseCase {
     func fetchRadioRecords(sessionID: Int, driverNumber: Int) async throws -> [RadioRecord] {
         try await query {
             try await repository.fetchRadioRecords(sessionID: sessionID, driverNumber: driverNumber)
-        } normalize: { records in
-            var seen: Set<RadioRecordID> = []
-            return records.filter { seen.insert($0.id).inserted }.sorted {
-                if $0.recordedAt != $1.recordedAt { return $0.recordedAt < $1.recordedAt }
-                return $0.recordingURL.absoluteString < $1.recordingURL.absoluteString
-            }
-        }
+        } normalize: { sortRadioRecords(removeDuplicateRadioRecords($0)) }
     }
 
     @concurrent
     func fetchLaps(sessionID: Int, driverNumber: Int) async throws -> [DriverLap] {
         try await query {
             try await repository.fetchLaps(sessionID: sessionID, driverNumber: driverNumber)
-        } normalize: { records in
-            var laps: [Int: DriverLap] = [:]
-            for record in records {
-                if let previous = laps[record.number], previous != record { throw URLError(.badServerResponse) }
-                laps[record.number] = record
-            }
-            return Array(laps.values)
-        }
+        } normalize: { try mergeDuplicates($0, by: \.number) }
     }
 
     @concurrent
     func fetchPositions(sessionID: Int, driverNumber: Int) async throws -> [DriverPosition] {
         try await query {
             try await repository.fetchPositions(sessionID: sessionID, driverNumber: driverNumber)
-        } normalize: { records in
-            var positions: [Date: DriverPosition] = [:]
-            for record in records {
-                if let previous = positions[record.recordedAt], previous != record { throw URLError(.badServerResponse) }
-                positions[record.recordedAt] = record
-            }
-            return Array(positions.values)
-        }
+        } normalize: { try mergeDuplicates($0, by: \.recordedAt) }
     }
 
     @concurrent
     func fetchStints(sessionID: Int, driverNumber: Int) async throws -> [DriverStint] {
         try await query {
             try await repository.fetchStints(sessionID: sessionID, driverNumber: driverNumber)
-        } normalize: { records in
-            var stints: [DriverStint] = []
-            for record in records {
-                let compound = record.compound?.trimmingCharacters(in: .whitespacesAndNewlines)
-                let stint = DriverStint(startLap: record.startLap, endLap: record.endLap,
-                                        compound: compound?.isEmpty == true ? nil : compound)
-                if !stints.contains(stint) { stints.append(stint) }
-            }
-            return stints
-        }
+        } normalize: { removeDuplicateStints($0.map(normalizeCompound)) }
     }
 
     func resolveContext(recordedAt: Date, laps: [DriverLap]?, positions: [DriverPosition]?,
@@ -100,6 +71,48 @@ nonisolated struct DriverRadioInteractor: DriverRadioUseCase {
             try Task.checkCancellation()
             throw error
         }
+    }
+
+    /// 기록 시각과 URL이 모두 같은 교신을 하나만 남긴다.
+    private func removeDuplicateRadioRecords(_ records: [RadioRecord]) -> [RadioRecord] {
+        var seen: Set<RadioRecordID> = []
+        return records.filter { seen.insert($0.id).inserted }
+    }
+
+    /// 기록 시각순으로, 시각이 같으면 URL 문자열순으로 정렬한다.
+    private func sortRadioRecords(_ records: [RadioRecord]) -> [RadioRecord] {
+        records.sorted {
+            if $0.recordedAt != $1.recordedAt { return $0.recordedAt < $1.recordedAt }
+            return $0.recordingURL.absoluteString < $1.recordingURL.absoluteString
+        }
+    }
+
+    /// 같은 키의 레코드가 모두 같으면 하나로 합친다. 값이 다른 레코드가 있으면 실패한다.
+    private func mergeDuplicates<Key: Hashable, Record: Equatable>(
+        _ records: [Record], by key: KeyPath<Record, Key>
+    ) throws -> [Record] {
+        var merged: [Key: Record] = [:]
+        for record in records {
+            if let previous = merged[record[keyPath: key]], previous != record {
+                throw URLError(.badServerResponse)
+            }
+            merged[record[keyPath: key]] = record
+        }
+        return Array(merged.values)
+    }
+
+    /// 컴파운드의 앞뒤 공백을 지운다. 지운 뒤 비어 있으면 정보 없음으로 둔다.
+    private func normalizeCompound(_ stint: DriverStint) -> DriverStint {
+        let compound = stint.compound?.trimmingCharacters(in: .whitespacesAndNewlines)
+        return DriverStint(startLap: stint.startLap, endLap: stint.endLap,
+                           compound: compound?.isEmpty == true ? nil : compound)
+    }
+
+    /// 값이 모두 같은 스틴트를 하나만 남기고 처음 나온 순서를 유지한다.
+    private func removeDuplicateStints(_ stints: [DriverStint]) -> [DriverStint] {
+        var unique: [DriverStint] = []
+        for stint in stints where !unique.contains(stint) { unique.append(stint) }
+        return unique
     }
 
     private func resolveLap(at date: Date, laps: [DriverLap]?) -> LapContext {
