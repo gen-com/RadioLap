@@ -69,33 +69,60 @@ nonisolated struct DemoDriverRadioProvider: DriverRadioRepository {
     ) async throws -> [Value] {
         do {
             try Task.checkCancellation()
-            guard supportedDriversBySession[sessionID]?.contains(driverNumber) == true
-            else { throw URLError(.resourceUnavailable) }
+            try validateSupport(sessionID: sessionID, driverNumber: driverNumber)
             let data = try await load(sessionID)
             try Task.checkCancellation()
-            // 전체 자료의 식별자를 먼저 확인하며, 선택하지 않은 드라이버의 사용 필드는 해석하지 않는다.
-            guard let rows = try JSONSerialization.jsonObject(with: data) as? [[String: Any]]
-            else { throw URLError(.badServerResponse) }
-            let decoder = JSONDecoder.driverRadioResponses()
-            var selected: [Data] = []
-            for row in rows {
-                let rowData = try JSONSerialization.data(withJSONObject: row)
-                let identity = try decoder.decode(RecordIdentity.self, from: rowData)
-                guard identity.sessionKey == sessionID else { throw URLError(.badServerResponse) }
-                if identity.driverNumber == driverNumber { selected.append(rowData) }
-            }
-            let result = try selected.map { rowData in
-                transform(try decoder.decode(Record.self, from: rowData))
-            }
+            let rows = try identifiedRows(in: data)
+            try validateSessionKeys(rows, sessionID: sessionID)
+            let selected = rows.filter { $0.identity.driverNumber == driverNumber }
+            let result = try decodeRecords(Record.self, from: selected).map(transform)
             try Task.checkCancellation()
             return result
         } catch {
-            try Task.checkCancellation()
-            if error is CancellationError || (error as? URLError)?.code == .cancelled {
-                throw CancellationError()
-            }
-            throw error
+            throw cancellationPrioritized(error)
         }
+    }
+
+    /// 데모가 지원하지 않는 세션·드라이버는 자료 미지원으로 실패한다.
+    private func validateSupport(sessionID: Int, driverNumber: Int) throws {
+        guard supportedDriversBySession[sessionID]?.contains(driverNumber) == true
+        else { throw URLError(.resourceUnavailable) }
+    }
+
+    /// 식별자를 해석한 레코드와 그 원본.
+    private struct IdentifiedRow {
+        let identity: RecordIdentity
+        let data: Data
+    }
+
+    /// 파일 전체를 레코드로 나누고 각 레코드의 식별자를 해석한다. 사용 필드는 해석하지 않는다.
+    private func identifiedRows(in data: Data) throws -> [IdentifiedRow] {
+        guard let rows = try JSONSerialization.jsonObject(with: data) as? [[String: Any]]
+        else { throw URLError(.badServerResponse) }
+        let decoder = JSONDecoder.driverRadioResponses()
+        return try rows.map { row in
+            let rowData = try JSONSerialization.data(withJSONObject: row)
+            return IdentifiedRow(identity: try decoder.decode(RecordIdentity.self, from: rowData), data: rowData)
+        }
+    }
+
+    /// 요청한 세션과 다른 session_key의 레코드가 하나라도 있으면 실패한다.
+    private func validateSessionKeys(_ rows: [IdentifiedRow], sessionID: Int) throws {
+        guard rows.allSatisfy({ $0.identity.sessionKey == sessionID }) else { throw URLError(.badServerResponse) }
+    }
+
+    /// 선택한 레코드의 사용 필드를 DTO로 해석한다.
+    private func decodeRecords<Record: Decodable>(
+        _ type: Record.Type, from rows: [IdentifiedRow]
+    ) throws -> [Record] {
+        let decoder = JSONDecoder.driverRadioResponses()
+        return try rows.map { try decoder.decode(Record.self, from: $0.data) }
+    }
+
+    /// 취소된 작업은 다른 오류보다 취소를 우선하고, 전송 계층의 취소도 CancellationError로 통일한다.
+    private func cancellationPrioritized(_ error: any Error) -> any Error {
+        let isCancellation = error is CancellationError || (error as? URLError)?.code == .cancelled
+        return Task.isCancelled || isCancellation ? CancellationError() : error
     }
 
     private struct RecordIdentity: Decodable {
