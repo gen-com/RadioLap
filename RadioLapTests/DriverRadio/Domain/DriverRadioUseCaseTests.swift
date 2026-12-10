@@ -472,6 +472,48 @@ final class DriverRadioUseCaseTests {
         }
         #expect(remaining.isEmpty)
     }
+
+    // MARK: - 테스트: 실행 위치
+
+    @Test("메인 액터에서 호출해도 네 조회 모두 Repository를 메인 스레드 밖에서 호출한다")
+    func leavesCallerActor() async throws {
+        // Arrange: 대역은 실행 위치를 바꾸지 않아 Interactor가 실행 중인 스레드에서 호출된다.
+        let records = [try radio()]
+        let laps = [DriverLap(number: 1, startsAt: time(0), duration: 90)]
+        let positions = [DriverPosition(recordedAt: time(0), position: 1)]
+        let stints = [DriverStint(startLap: 1, endLap: 10, compound: "SOFT")]
+        let repository = DriverRadioRepositoryStub(
+            loadRadioRecords: { _, _ in
+                #expect(!isOnMainThread())
+                return records
+            },
+            loadLaps: { _, _ in
+                #expect(!isOnMainThread())
+                return laps
+            },
+            loadPositions: { _, _ in
+                #expect(!isOnMainThread())
+                return positions
+            },
+            loadStints: { _, _ in
+                #expect(!isOnMainThread())
+                return stints
+            })
+        let useCase: any DriverRadioUseCase = DriverRadioInteractor(repository: repository)
+        try #require(isOnMainThread())
+
+        // Act
+        let actualRecords = try await useCase.fetchRadioRecords(sessionID: 11388, driverNumber: 3)
+        let actualLaps = try await useCase.fetchLaps(sessionID: 11388, driverNumber: 3)
+        let actualPositions = try await useCase.fetchPositions(sessionID: 11388, driverNumber: 3)
+        let actualStints = try await useCase.fetchStints(sessionID: 11388, driverNumber: 3)
+
+        // Assert: 반환값으로 대역 안의 검증이 실행되었음을 확인한다.
+        #expect(actualRecords == records)
+        #expect(actualLaps == laps)
+        #expect(actualPositions == positions)
+        #expect(actualStints == stints)
+    }
 }
 
 // MARK: - 공통 준비
@@ -485,3 +527,6 @@ private extension DriverRadioUseCaseTests {
         .init(recordedAt: time(seconds), recordingURL: try #require(URL(string: "https://example.com/" + path)))
     }
 }
+
+/// 비동기 문맥에서 현재 스레드를 직접 읽지 않도록 동기 함수로 감싼다.
+private nonisolated func isOnMainThread() -> Bool { Thread.isMainThread }
