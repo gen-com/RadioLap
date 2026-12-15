@@ -222,22 +222,6 @@ final class RaceDetailRepositoryTests {
         }
     }
 
-    @Test("이미 취소된 호출은 자료를 읽지 않고 취소를 전달한다")
-    func observesPriorCancellation() async throws {
-        // Arrange
-        let repository = try repository(read: { url in
-            Issue.record("이미 취소된 작업에서 자료를 읽었습니다")
-            return try Data(contentsOf: url)
-        })
-        let task = Task {
-            withUnsafeCurrentTask { $0?.cancel() }
-            return try await repository.fetchRaceDetailCandidate(sessionID: 1)
-        }
-
-        // Act / Assert
-        await #expect(throws: CancellationError.self) { try await task.value }
-    }
-
     @Test("자료 공급 중 관찰한 호출자 취소를 성공이나 일반 실패로 바꾸지 않는다",
           arguments: [false, true])
     func observesCancellationDuringRead(_ fail: Bool) async throws {
