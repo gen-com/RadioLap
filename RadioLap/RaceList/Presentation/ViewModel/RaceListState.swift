@@ -9,7 +9,7 @@ enum RaceListState: Equatable {
     case idle
     /// 유효한 조회가 진행 중.
     case loading
-    /// 시작 시각 내림차순, 동률은 식별자 오름차순인 비어 있지 않은 목록.
+    /// UseCase가 제공한 순서를 유지하는 비어 있지 않은 목록.
     case content([Race])
     /// 정상 조회했으나 표시할 레이스가 없음.
     case empty

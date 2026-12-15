@@ -52,7 +52,6 @@ final class RaceListViewModel: RaceListPresentation {
                 result = .failure(error)
             }
 
-            // 취소된 이전 작업은 새 작업의 참조와 화면 상태를 변경하지 않는다.
             guard !Task.isCancelled, let self else { return }
             self.loadingTask = nil
             self.apply(result)
