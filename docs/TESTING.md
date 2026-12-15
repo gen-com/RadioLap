@@ -57,6 +57,9 @@ test "할인율을 적용한 금액을 반환한다" {
 
 공식 문서: [검증과 확인](https://developer.apple.com/documentation/testing/expectations) · [오류 검증](https://developer.apple.com/documentation/testing/testing-for-errors-in-swift-code) · [매개변수 테스트](https://developer.apple.com/documentation/testing/parameterizedtesting) · [XCTest에서 이전하기](https://docs.swift.org/latest/documentation/testing/migratingfromxctest/)
 
+## 테스트 타깃 구성
+테스트 타깃은 앱 소스를 파일 단위로 골라 직접 컴파일합니다. 테스트가 쓰는 앱 소스를 추가·이동·삭제하면 프로젝트 파일에서 `RadioLap` 폴더의 `RadioLapTests` 타깃 포함 목록도 맞춥니다. 목록에 없는 파일의 타입은 테스트 타깃에서 찾지 못해 빌드가 실패합니다.
+
 ## 완료 판단
 완료기준과 실행 결과를 구분합니다. 테스트 코드의 존재만으로 검증 완료를 판단하지 않으며, 실행하지 않은 검증은 완료로 표시하지 않습니다.
 
