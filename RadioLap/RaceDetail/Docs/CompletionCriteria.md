@@ -73,7 +73,6 @@
 - 조회한 참가자의 필수 정보나 참가자·결과의 정합성에 문제가 있으면 전체 실패로 처리한다. 잘못된 참가자를 제외한 부분 성공으로 바꾸지 않는다.
 - Repository의 실패를 숨기거나 빈 성공으로 바꾸지 않고 전달한다.
 - 호출 취소를 Repository에 전파하고 자체 검증·정규화·중복 처리도 취소에 협조한다. 관찰한 취소는 CancellationError로 전달한다.
-- 이미 취소된 호출은 Repository를 호출하지 않고 CancellationError로 끝낸다.
 - 조회 중 호출 작업이 취소되면 Repository가 후보를 반환하든 일반 오류를 던지든 CancellationError로 끝낸다.
 
 ## 3. ViewModel

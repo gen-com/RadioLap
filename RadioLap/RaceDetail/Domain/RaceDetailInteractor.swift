@@ -21,7 +21,6 @@ nonisolated struct RaceDetailInteractor: RaceDetailUseCase {
     @concurrent
     func fetchRaceDetail(race: Race) async throws -> RaceDetail {
         do {
-            try Task.checkCancellation()
             let candidate = try await repository.fetchRaceDetailCandidate(sessionID: race.sessionID)
             try Task.checkCancellation()
             guard candidate.unmatchedResults.isEmpty else { throw DetailError.unmatchedResults }

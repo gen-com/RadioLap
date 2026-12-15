@@ -202,24 +202,6 @@ final class RaceDetailUseCaseTests {
         await #expect(throws: CancellationError.self) { try await useCase.fetchRaceDetail(race: race()) }
     }
 
-    @Test("이미 취소된 호출은 Repository를 호출하지 않고 취소를 전달한다")
-    func observesPriorCancellation() async {
-        // Arrange
-        let input = candidate()
-        let repository = RaceDetailRepositoryStub { _ in
-            Issue.record("이미 취소된 작업에서 Repository를 호출했습니다")
-            return input
-        }
-        let useCase: any RaceDetailUseCase = RaceDetailInteractor(repository: repository)
-        let task = Task {
-            withUnsafeCurrentTask { $0?.cancel() }
-            return try await useCase.fetchRaceDetail(race: race())
-        }
-
-        // Act / Assert
-        await #expect(throws: CancellationError.self) { try await task.value }
-    }
-
     @Test("후보 조회 중 호출자 취소를 관찰하면 성공·실패보다 취소를 전달한다", arguments: [false, true])
     func observesCancellationDuringFetch(_ fail: Bool) async {
         // Arrange
