@@ -5,7 +5,6 @@
 
 import SwiftUI
 
-/// 참가자 정보와 결과를 표시하고 드라이버 선택을 전달한다.
 struct RaceDriverRowView: View {
     @ScaledMetric private var positionWidth = 32
     @ScaledMetric private var acronymSize = 42

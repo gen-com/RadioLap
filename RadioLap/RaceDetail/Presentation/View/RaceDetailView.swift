@@ -5,7 +5,6 @@
 
 import SwiftUI
 
-/// 화면의 수명 동안 ViewModel을 소유하며, 조회 상태를 표시하고 화면 이동을 관리한다.
 struct RaceDetailView: View {
     @State private var viewModel: any RaceDetailPresentation
     @State private var selection: RaceDriver?
