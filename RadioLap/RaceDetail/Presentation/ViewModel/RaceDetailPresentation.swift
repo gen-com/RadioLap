@@ -15,7 +15,7 @@ protocol RaceDetailPresentation: AnyObject, Observable {
     var state: RaceDetailState { get }
 
     /// 기존 요청을 취소·무효화하고 즉시 loading으로 전환해 같은 Race로 조회한다.
-    /// 응답을 기다리지 않고 반환하며 마지막 유효 요청의 결과만 상태에 반영한다.
+    /// 마지막 유효 요청의 결과만 상태에 반영한다.
     func load()
 
     /// 진행 중인 요청을 취소·무효화하고 즉시 cancelled로 전환한다.
