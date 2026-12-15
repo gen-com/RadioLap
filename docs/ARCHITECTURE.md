@@ -98,7 +98,7 @@ flowchart TD
 - [목록 작업 안내](../RadioLap/RaceList/AGENTS.md): 목록 작업 범위·Repository·UseCase 계약·화면 상태·완료기준의 진입점
 - [상세 작업 안내](../RadioLap/RaceDetail/AGENTS.md): 상세 목적·Repository·UseCase·화면 계약·완료기준의 진입점
 - [라디오 작업 안내](../RadioLap/DriverRadio/AGENTS.md): 라디오 목적·Repository·UseCase·화면·재생 계약·완료기준의 진입점
-- [코드 작성 규칙](CODING_CONVENTIONS.md): 메서드 명명과 SwiftUI 화면 구성
+- [코드 작성 규칙](CODING_CONVENTIONS.md): 함수 구성과 명명, SwiftUI 화면 구성
 - [문서화 규칙](DOCUMENTATION.md): Swift 파일 헤더와 Domain 모델·계약 프로토콜의 문서 주석
 - [네트워킹](NETWORKING.md): OpenF1 공통 클라이언트의 요청 조립·전송과 오류·취소 전달
 - [테스트 작성 원칙](TESTING.md): 계약 기반 검증과 테스트 구성

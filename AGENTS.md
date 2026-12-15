@@ -27,7 +27,7 @@
 | 문서 | 역할 |
 | --- | --- |
 | [ARCHITECTURE.md](docs/ARCHITECTURE.md) | 책임 분리·의존 방향과 의존성 조립 기준입니다. |
-| [CODING_CONVENTIONS.md](docs/CODING_CONVENTIONS.md) | 메서드 명명, guard, SwiftUI 화면 구성 규칙입니다. |
+| [CODING_CONVENTIONS.md](docs/CODING_CONVENTIONS.md) | 함수 구성과 명명, guard, SwiftUI 화면 구성 규칙입니다. |
 | [COMMIT_CONVENTIONS.md](docs/COMMIT_CONVENTIONS.md) | 커밋 유형·변경 단위·계약 → 테스트 → 구현의 검토 순서입니다. |
 | [DOCUMENTATION.md](docs/DOCUMENTATION.md) | Swift 파일 헤더와 Domain 모델·계약 프로토콜의 문서 주석 규칙입니다. |
 | [NETWORKING.md](docs/NETWORKING.md) | OpenF1 공통 클라이언트의 요청 조립·전송과 오류·취소 전달 규칙입니다. |

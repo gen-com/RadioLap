@@ -1,8 +1,9 @@
 # 코드 작성 규칙
 
-## 명명
+## 함수와 명명
 
-- 메서드 이름은 동작과 대상을 구체적으로 드러냅니다. `make`·`create` 같은 일반적인 표현보다 `decodeResponses`, `validateAndMapRaces`처럼 역할을 설명하는 이름을 사용합니다.
+- 함수는 한 가지 일만 합니다. 이름에 두 동작을 이어 붙여야 한다면 함수를 나눕니다.
+- 메서드 이름은 동작과 대상을 구체적으로 드러냅니다. `make`·`create` 같은 일반적인 표현보다 `decodeResponses`, `groupMeetingsByID`처럼 역할을 설명하는 이름을 사용합니다.
 
 ## guard
 
