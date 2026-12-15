@@ -14,10 +14,6 @@ nonisolated struct DemoRaceDetailProvider: RaceDetailRepository {
         self.loadResponses = loadResponses
     }
 
-    /// 요청 세션의 자료를 해석하고 중복과 연결 부재를 보존한 후보를 반환한다.
-    /// - Parameter sessionID: 목록에서 선택한 세션 식별자.
-    /// - Returns: 정제 전 참가자와 미연결 결과. 반환 순서는 보장하지 않는다.
-    /// - Throws: 자료 읽기·해석·연결 오류 또는 CancellationError.
     @concurrent
     func fetchRaceDetailCandidate(sessionID: Int) async throws -> RaceDetailCandidate {
         do {

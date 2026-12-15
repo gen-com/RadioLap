@@ -14,7 +14,6 @@ nonisolated struct DemoRaceListProvider: RaceListRepository {
         self.loadResponses = loadResponses
     }
 
-    /// 요청 시즌을 자료 공급 함수에 전달하고, 응답을 연결해 정제 전 후보로 변환한다.
     @concurrent
     func fetchRaceCandidates(year: Int) async throws -> [RaceCandidate] {
         do {
