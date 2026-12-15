@@ -1,6 +1,6 @@
 # 레이스 상세
 
-[<img src="../../docs/images/race-detail-wireframe.png" alt="레이스 정보와 결승 순위를 살펴보고 드라이버를 선택하는 레이스 상세 와이어프레임" width="390">](https://gen-com.github.io/RadioLap/radio-lap.html)
+[<img src="../../docs/images/race-detail-wireframe.png" alt="레이스 정보와 레이스 순위를 살펴보고 드라이버를 선택하는 레이스 상세 와이어프레임" width="390">](https://gen-com.github.io/RadioLap/radio-lap.html)
 
 [와이어프레임 바로 보기](https://gen-com.github.io/RadioLap/radio-lap.html) · [화면 흐름과 예시 안내](../../docs/WIREFRAMES.md)
 
@@ -12,7 +12,7 @@
 
 ### 어떤 경기였는지 확인합니다
 
-대회 이름과 개최 날짜·장소를 통해 선택한 레이스를 알아보고, 참가 드라이버의 결승 결과를 함께 살펴봅니다.
+대회 이름과 개최 날짜·장소를 통해 선택한 레이스를 알아보고, 참가 드라이버의 레이스 결과를 함께 살펴봅니다.
 
 ### 제공된 결과를 오해 없이 읽습니다
 

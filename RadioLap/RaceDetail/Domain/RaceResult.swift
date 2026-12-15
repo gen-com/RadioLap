@@ -5,7 +5,7 @@
 
 import Foundation
 
-/// 제공된 결승 결과. 순위와 세 상태는 독립적이며 서로를 추론하거나 덮어쓰지 않는다.
+/// 제공된 레이스 결과. 순위와 세 상태는 독립적이며 서로를 추론하거나 덮어쓰지 않는다.
 nonisolated struct RaceResult: Hashable, Sendable {
     /// 제공된 최종 순위. 원본의 누락·null은 nil이며 숫자 범위 제한이나 임의 순위 부여 없이 보존한다.
     let position: Int?
