@@ -42,74 +42,20 @@ test "할인율을 적용한 금액을 반환한다" {
 ```
 
 ## Swift Testing 검증 도구
-검증 목적에 맞는 도구를 선택합니다. 아래 사용 기준과 주의점을 따르고, 세부 API는 공식 문서를 참고합니다.
+검증 목적에 맞는 도구를 선택합니다. 세부 API는 공식 문서를 참고합니다.
 
-| 도구 | 사용 기준 | 실패 시 동작 |
+| 도구 | 사용 기준 | 주의점 |
 | --- | --- | --- |
 | `#expect` | 값·상태 등 일반적인 결과를 확인합니다. | 실패를 기록하고 다음 코드를 계속 실행합니다. |
-| `#require` | 조건이 충족되지 않으면 후속 검증이 무의미하거나 안전하지 않은 경우에 사용합니다. 전제조건을 확인하거나 Optional을 꺼냅니다. | 실패를 기록하고 오류를 던집니다. 잡지 않으면 현재 테스트가 중단됩니다. |
-| `confirmation` | 콜백·알림 등 이벤트의 발생 횟수를 확인합니다. | 블록이 끝날 때 기대 횟수와 다르면 실패를 기록합니다. |
+| `#require` | 조건이 충족되지 않으면 후속 검증이 무의미하거나 안전하지 않을 때 사용합니다. 전제조건을 확인하거나 Optional을 꺼냅니다. | 실패하면 현재 테스트가 중단됩니다. |
+| `confirmation` | 콜백·알림 등 이벤트의 발생 횟수를 확인합니다. 없어야 한다면 `expectedCount: 0`을 사용합니다. | 이벤트를 자동으로 기다리지 않습니다. 블록 안에서 필요한 작업을 기다리고, 확인할 동작보다 먼저 콜백이나 관찰을 등록합니다. |
+| `#expect(throws:)` | 오류 발생이 기대 동작일 때 사용합니다. | 오류 타입이나 값은 계약에서 보장하는 범위까지만 검증합니다. 정상 동작은 `throws` 테스트에서 `try`로 실행하면 충분합니다. |
+| `Issue.record` | 예상하지 못한 분기처럼 조건식으로 표현하기 어려운 실패를 기록합니다. | 실행을 중단하지 않으므로 후속 검증이 불가능하면 흐름을 종료합니다. 조건식이나 Optional로 표현할 수 있으면 `#expect`·`#require`를 우선합니다. |
+| `@Test(arguments:)` | 같은 동작과 검증을 여러 입력에 적용합니다. | 검증 목적이나 준비 과정이 크게 다르면 별도 테스트로 나눕니다. |
 
+일정 시간 동안 이벤트를 관찰하지 못했다는 사실만으로 작업의 종료나 이후에도 이벤트가 없음을 보장하지 않습니다.
 
-다음은 각 도구의 사용을 보여주는 Swift 코드 조각입니다. 값과 동작 이름은 예시입니다.
-```swift
-#expect(actual == expected)
-
-// 항목이 없으면 이후 속성 검증을 진행하지 않습니다.
-let item = try #require(items.first)
-#expect(item.name == "Sample")
-
-await confirmation("완료 알림", expectedCount: 1) { completed in
-    // performOperation은 콜백 처리가 끝날 때까지 기다리는 예시 동작입니다.
-    await performOperation(onCompletion: { completed() })
-}
-```
-- `confirmation`은 이벤트를 자동으로 기다리지 않습니다. 블록 안에서 필요한 작업을 기다리고, 발생 여부를 확인할 동작보다 먼저 콜백이나 관찰을 등록합니다.
-- 이벤트가 없어야 한다면 `expectedCount: 0`을 사용합니다. 일정 시간 동안 관찰했다는 사실만으로 작업의 종료나 이후에도 이벤트가 없음을 보장하지 않습니다.
-
-자세한 API는 [검증과 확인](https://developer.apple.com/documentation/testing/expectations), 비동기 대기의 차이는 [XCTest에서 이전하기](https://docs.swift.org/latest/documentation/testing/migratingfromxctest/)를 참고합니다.
-
-### 오류 검증: `#expect(throws:)`
-오류 발생이 기대 동작일 때 사용합니다. 오류가 없거나 기대와 다른 오류가 발생하면 실패를 기록합니다. 오류 타입이나 값은 계약에서 보장하는 범위까지만 검증합니다.
-
-```swift
-// validate는 입력을 검사하는 예시 동작입니다.
-#expect(throws: ValidationError.self) {
-    try validate("")
-}
-```
-정상 동작을 검증할 때는 일반적으로 `throws` 테스트에서 `try`로 실행하면 충분합니다. 예상하지 못한 오류가 전파되면 테스트가 실패합니다. 자세한 내용은 [오류 검증](https://developer.apple.com/documentation/testing/testing-for-errors-in-swift-code)을 참고합니다.
-
-### 직접 실패 기록: `Issue.record`
-예상하지 못한 분기처럼 조건식으로 표현하기 어려운 실패를 기록할 때 사용합니다. 기록만으로 실행을 중단하지 않으므로, 후속 검증이 불가능하면 `return` 등으로 흐름을 종료합니다.
-조건식이나 Optional로 표현할 수 있다면 `#expect` 또는 `#require`를 우선합니다.
-```swift
-// result는 성공을 기대하는 예시 결과입니다.
-switch result {
-case .success(let value):
-    #expect(value == expected)
-case .failure(let error):
-    Issue.record("예상하지 못한 실패: \(error)")
-    return
-}
-```
-
-### 매개변수 테스트: `@Test(arguments:)`
-같은 동작과 검증을 여러 입력에 적용할 때 사용합니다. 입력별로 사례가 구분되므로 어떤 조건에서 실패했는지 확인하기 쉽습니다. 검증 목적이나 준비 과정이 크게 다르면 별도 테스트로 나눕니다.
-```swift
-@Test("이름 앞뒤의 공백을 제거한다", arguments: [" Sample", "Sample ", " Sample "])
-func trimsName(_ input: String) {
-    // Arrange
-    let expected = "Sample"
-
-    // Act
-    let actual = normalizeName(input)
-
-    // Assert
-    #expect(actual == expected)
-}
-```
-`normalizeName`은 이름을 정리하는 예시 동작입니다. 자세한 내용은 [매개변수 테스트](https://developer.apple.com/documentation/testing/parameterizedtesting)를 참고합니다.
+공식 문서: [검증과 확인](https://developer.apple.com/documentation/testing/expectations) · [오류 검증](https://developer.apple.com/documentation/testing/testing-for-errors-in-swift-code) · [매개변수 테스트](https://developer.apple.com/documentation/testing/parameterizedtesting) · [XCTest에서 이전하기](https://docs.swift.org/latest/documentation/testing/migratingfromxctest/)
 
 ## 완료 판단
 완료기준과 실행 결과를 구분합니다. 테스트 코드의 존재만으로 검증 완료를 판단하지 않으며, 실행하지 않은 검증은 완료로 표시하지 않습니다.
