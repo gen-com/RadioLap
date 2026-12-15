@@ -17,7 +17,6 @@ nonisolated struct OpenF1RaceListProvider: RaceListRepository {
     @concurrent
     func fetchRaceCandidates(year: Int) async throws -> [RaceCandidate] {
         do {
-            try Task.checkCancellation()
             let responses = try await requestResponses(year: year)
             try Task.checkCancellation()
             let candidates = try decoder.decode(meetings: responses.meetings, sessions: responses.sessions)

@@ -36,7 +36,6 @@ nonisolated struct DemoRaceListProvider: RaceListRepository {
     @concurrent
     func fetchRaceCandidates(year: Int) async throws -> [RaceCandidate] {
         do {
-            try Task.checkCancellation()
             let responses = try await loadResponses(year)
             try Task.checkCancellation()
             let candidates = try decoder.decode(meetings: responses.meetings, sessions: responses.sessions)
