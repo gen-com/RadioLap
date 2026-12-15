@@ -13,36 +13,55 @@ struct RaceListContentView: View {
 
     var body: some View {
         switch state {
-        case .idle:
-            Color.clear.frame(height: 1).accessibilityHidden(true)
-        case .loading:
-            VStack(spacing: 16) {
-                ProgressView()
-                Text("레이스를 불러오는 중입니다")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 64)
-        case .content(let races):
-            LazyVStack(spacing: 0) {
-                ForEach(races) { race in
-                    RaceRowView(race: race) { onSelect(race) }
-                    Divider()
-                }
-            }
-        case .empty:
-            RaceListMessageView(text: "\(season) 시즌에 조회할 수 있는 종료된 결승이 없습니다", symbol: "flag.checkered")
-        case .failed(let text):
-            VStack(spacing: 20) {
-                RaceListMessageView(text: text, symbol: "exclamationmark.circle")
-                Button("다시 시도", action: onRetry)
-                    .buttonStyle(.borderedProminent)
-                    .tint(.primary)
-                    .accessibilityIdentifier("raceList.retry")
-            }
-            .padding(.bottom, 32)
+        case .idle: EmptyView()
+        case .loading: RaceListLoadingView()
+        case .content(let races): RaceListRowsView(races: races, onSelect: onSelect)
+        case .empty: RaceListMessageView(text: "\(season) 시즌에 조회할 수 있는 종료된 결승이 없습니다", symbol: "flag.checkered")
+        case .failed(let message): RaceListFailureView(message: message, onRetry: onRetry)
         }
+    }
+}
+
+private struct RaceListLoadingView: View {
+    var body: some View {
+        VStack(spacing: 16) {
+            ProgressView()
+            Text("레이스를 불러오는 중입니다")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 64)
+    }
+}
+
+private struct RaceListRowsView: View {
+    let races: [Race]
+    let onSelect: (Race) -> Void
+
+    var body: some View {
+        LazyVStack(spacing: 0) {
+            ForEach(races) { race in
+                RaceRowView(race: race) { onSelect(race) }
+                Divider()
+            }
+        }
+    }
+}
+
+private struct RaceListFailureView: View {
+    let message: String
+    let onRetry: () -> Void
+
+    var body: some View {
+        VStack(spacing: 20) {
+            RaceListMessageView(text: message, symbol: "exclamationmark.circle")
+            Button("다시 시도", action: onRetry)
+                .buttonStyle(.borderedProminent)
+                .tint(.primary)
+                .accessibilityIdentifier("raceList.retry")
+        }
+        .padding(.bottom, 32)
     }
 }
 
