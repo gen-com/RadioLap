@@ -14,11 +14,11 @@ struct RaceDriverGroup: Equatable {
     let drivers: [RaceDriver]
 
     enum Kind: Equatable {
-        /// 결과와 순위가 있음. 순위 오름차순, 동률은 번호 오름차순.
+        /// 결과와 순위가 있음.
         case ranked
-        /// 결과는 있지만 순위가 없음. 번호 오름차순.
+        /// 결과는 있지만 순위가 없음.
         case unranked
-        /// 결과 레코드가 없음. 번호 오름차순.
+        /// 결과 레코드가 없음.
         case resultsUnavailable
     }
 }

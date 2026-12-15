@@ -39,7 +39,6 @@ final class RaceDetailViewModel: RaceDetailPresentation {
                 result = .failure(error)
             }
 
-            // 취소된 이전 작업은 현재 요청의 참조와 상태를 변경하지 않는다.
             guard !Task.isCancelled, let self else { return }
             self.loadingTask = nil
             self.apply(result)
