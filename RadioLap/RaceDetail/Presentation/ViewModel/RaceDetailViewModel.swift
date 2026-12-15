@@ -6,7 +6,6 @@
 import Foundation
 import Observation
 
-/// 선택한 레이스를 보존하며 유효한 조회 결과를 드라이버 표시 상태로 구성한다.
 @MainActor
 @Observable
 final class RaceDetailViewModel: RaceDetailPresentation {

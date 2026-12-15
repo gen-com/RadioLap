@@ -6,7 +6,6 @@
 import Foundation
 import Observation
 
-/// 목록 조회 상태를 관리하고 유효한 요청의 결과만 반영한다.
 @MainActor
 @Observable
 final class RaceListViewModel: RaceListPresentation {
