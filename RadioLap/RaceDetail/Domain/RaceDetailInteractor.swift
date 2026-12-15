@@ -14,10 +14,6 @@ nonisolated struct RaceDetailInteractor: RaceDetailUseCase {
         self.repository = repository
     }
 
-    /// 요청한 레이스의 모든 후보를 확인한 뒤 상세를 반환한다.
-    /// - Parameter race: 기본 정보를 보존할 선택 레이스. sessionID를 그대로 Repository에 전달한다.
-    /// - Returns: 동일 중복을 합친 상세. 참가자는 비어 있을 수 있으며 순서는 보장하지 않는다.
-    /// - Throws: 미연결 결과·필수 이름 부재·값 충돌·조회 오류 또는 CancellationError.
     @concurrent
     func fetchRaceDetail(race: Race) async throws -> RaceDetail {
         do {
