@@ -5,8 +5,6 @@
 
 import Foundation
 
-/// 한 레이스의 후보를 검증·정규화하고 충돌 없는 상세를 구성한다.
-/// 조회와 검증·정규화·중복 처리는 호출자의 액터를 벗어나 실행한다.
 nonisolated struct RaceDetailInteractor: RaceDetailUseCase {
     private let repository: any RaceDetailRepository
 

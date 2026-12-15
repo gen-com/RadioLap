@@ -5,7 +5,6 @@
 
 import Foundation
 
-/// 저장된 세션 자료에서 지원 드라이버의 기록을 제공한다.
 nonisolated struct DemoDriverRadioProvider: DriverRadioRepository {
     private let supportedDriversBySession: [Int: Set<Int>]
     private let loadRadioRecords: @Sendable (Int) async throws -> Data

@@ -5,7 +5,6 @@
 
 import Foundation
 
-/// 저장된 JSON 또는 주입된 자료를 정제 전 후보로 변환한다.
 nonisolated struct DemoRaceListProvider: RaceListRepository {
     enum ResourceError: Error, Equatable {
         case missingFile(String)

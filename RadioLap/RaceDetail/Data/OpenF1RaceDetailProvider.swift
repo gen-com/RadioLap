@@ -5,7 +5,6 @@
 
 import Foundation
 
-/// 실제 API에서 자료를 조회하여 Repository 계약에 맞게 반환한다.
 nonisolated struct OpenF1RaceDetailProvider: RaceDetailRepository {
     private let client: OpenF1Client
 

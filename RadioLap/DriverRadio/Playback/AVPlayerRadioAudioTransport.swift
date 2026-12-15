@@ -5,7 +5,6 @@
 
 import AVFoundation
 
-/// 준비한 오디오의 실제 상태를 전달하며 재생 의도는 RadioPlayer에 맡긴다.
 @MainActor
 final class AVPlayerRadioAudioTransport: RadioAudioTransport {
     private var player: AVPlayer?

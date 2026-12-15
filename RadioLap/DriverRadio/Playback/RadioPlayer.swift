@@ -6,7 +6,6 @@
 import Foundation
 import Observation
 
-/// 현재 준비 작업과 사용자의 재생 의도를 기준으로 오디오 이벤트를 처리한다.
 @MainActor
 @Observable
 final class RadioPlayer: RadioPlayback {

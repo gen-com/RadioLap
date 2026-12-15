@@ -6,7 +6,6 @@
 import Foundation
 import Observation
 
-/// 자료별 요청과 교신 선택을 관리하고 상황 계산·오디오 제어를 각 계약에 위임한다.
 @MainActor
 @Observable
 final class DriverRadioViewModel: DriverRadioPresentation {

@@ -5,8 +5,6 @@
 
 import Foundation
 
-/// 후보를 선별·정제하여 종료된 레이스를 최신순으로 제공한다.
-/// 조회와 선별·정제·정렬은 호출자의 액터를 벗어나 실행한다.
 nonisolated struct RaceListInteractor: RaceListUseCase {
     private let repository: any RaceListRepository
 

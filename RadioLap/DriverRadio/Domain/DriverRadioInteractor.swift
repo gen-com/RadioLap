@@ -5,8 +5,6 @@
 
 import Foundation
 
-/// 조회 자료의 중복·충돌을 정리하고 기록 시각 주변의 상황을 연결한다.
-/// 비동기 조회·정리는 호출자의 액터를 벗어나며 상황 연결은 호출 위치에서 동기 계산한다.
 nonisolated struct DriverRadioInteractor: DriverRadioUseCase {
     private let repository: any DriverRadioRepository
 

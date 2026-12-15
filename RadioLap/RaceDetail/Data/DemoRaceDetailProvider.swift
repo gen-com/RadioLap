@@ -5,7 +5,6 @@
 
 import Foundation
 
-/// 요청 세션의 참가자·결과 저장 자료를 연결하여 정제 전 상세 후보로 변환한다.
 nonisolated struct DemoRaceDetailProvider: RaceDetailRepository {
     private let loadResponses: @Sendable (Int) async throws -> (drivers: Data, results: Data)
 

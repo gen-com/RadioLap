@@ -5,7 +5,6 @@
 
 import Foundation
 
-/// 요청 세션·드라이버의 자료를 실제 API에서 독립적으로 조회한다.
 nonisolated struct OpenF1DriverRadioProvider: DriverRadioRepository {
     private let client: OpenF1Client
 
