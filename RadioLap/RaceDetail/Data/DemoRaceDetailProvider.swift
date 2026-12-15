@@ -7,6 +7,7 @@ import Foundation
 
 nonisolated struct DemoRaceDetailProvider: RaceDetailRepository {
     private let loadResponses: @Sendable (Int) async throws -> (drivers: Data, results: Data)
+    private let decoder = OpenF1RaceDetailCandidateDecoder()
 
     /// 요청 세션에 맞는 원본 자료 공급 함수를 주입한다.
     init(loadResponses: @escaping @Sendable (Int) async throws -> (drivers: Data, results: Data)) {
@@ -36,10 +37,9 @@ nonisolated struct DemoRaceDetailProvider: RaceDetailRepository {
             try Task.checkCancellation()
             let responses = try await loadResponses(sessionID)
             try Task.checkCancellation()
-            let drivers = try Self.decodeRecords(OpenF1DriverDTO.self, from: responses.drivers)
-            let results = try Self.decodeRecords(OpenF1SessionResultDTO.self, from: responses.results)
-            try validateSessionKeys(sessionID: sessionID, drivers: drivers, results: results)
-            let candidate = mapCandidate(drivers: drivers, results: results)
+            let candidate = try decoder.decode(
+                drivers: responses.drivers, results: responses.results, sessionID: sessionID
+            )
             try Task.checkCancellation()
             return candidate
         } catch {
@@ -51,43 +51,5 @@ nonisolated struct DemoRaceDetailProvider: RaceDetailRepository {
     private func cancellationPrioritized(_ error: any Error) -> any Error {
         let isCancellation = error is CancellationError || (error as? URLError)?.code == .cancelled
         return Task.isCancelled || isCancellation ? CancellationError() : error
-    }
-
-    /// 요청한 세션과 다른 session_key의 레코드가 하나라도 있으면 실패한다.
-    private func validateSessionKeys(
-        sessionID: Int, drivers: [OpenF1DriverDTO], results: [OpenF1SessionResultDTO]
-    ) throws {
-        let sessionKeys = drivers.map(\.sessionKey) + results.map(\.sessionKey)
-        guard sessionKeys.allSatisfy({ $0 == sessionID }) else { throw URLError(.badServerResponse) }
-    }
-
-    /// 결과를 드라이버 번호로 참가자에 연결하고, 참가자가 없는 결과는 미연결로 보존한다.
-    private func mapCandidate(
-        drivers: [OpenF1DriverDTO], results: [OpenF1SessionResultDTO]
-    ) -> RaceDetailCandidate {
-        let driverNumbers = Set(drivers.map(\.driverNumber))
-        let resultsByNumber = Dictionary(grouping: results, by: \.driverNumber)
-            .mapValues { $0.map(raceResult(from:)) }
-        // 같은 번호의 참가자가 중복되어도 각각에 모든 결과를 연결한다.
-        let participants = drivers.map { driver in
-            RaceDetailCandidate.Driver(driverNumber: driver.driverNumber, name: driver.fullName,
-                                       acronym: driver.nameAcronym, teamName: driver.teamName,
-                                       results: resultsByNumber[driver.driverNumber] ?? [])
-        }
-        let unmatched = results.filter { !driverNumbers.contains($0.driverNumber) }.map {
-            RaceDetailCandidate.UnmatchedResult(driverNumber: $0.driverNumber, result: raceResult(from: $0))
-        }
-        return RaceDetailCandidate(drivers: participants, unmatchedResults: unmatched)
-    }
-
-    private func raceResult(from result: OpenF1SessionResultDTO) -> RaceResult {
-        RaceResult(position: result.position, didNotFinish: result.dnf,
-                   didNotStart: result.dns, isDisqualified: result.dsq)
-    }
-
-    private static func decodeRecords<Record: Decodable>(
-        _ type: Record.Type, from data: Data
-    ) throws -> [Record] {
-        try JSONDecoder().decode([Record].self, from: data)
     }
 }

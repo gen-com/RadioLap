@@ -126,4 +126,4 @@ Repository 검증은 참가자·결과 요청, 후보 반환, 중복·결과 부
 
 OpenF1의 `drivers?session_key=…`와 `session_result?session_key=…`를 사용합니다. 요청 조립과 전송, 오류·취소 전달은 [네트워킹](../../../docs/NETWORKING.md)을 따릅니다.
 
-`DemoRaceDetailProvider`는 파일 공급, `OpenF1RaceDetailProvider`는 실제 API 요청을 담당하며 각각 같은 Repository 프로토콜을 구현합니다. 두 구현체는 공통 DTO를 사용하고 각 Provider 내부에서 JSON 디코딩·자료 연결·Domain 변환을 수행합니다. 별도 Decoder 타입은 두지 않습니다. API 구현체에는 번들 초기화나 데모 지원 목록을 두지 않고, 실제 API 실패 시 데모로 대체하지 않습니다. 두 자료는 순차 요청하며 하나라도 실패하면 전체 조회를 실패시킵니다.
+`DemoRaceDetailProvider`는 파일 공급, `OpenF1RaceDetailProvider`는 실제 API 요청을 담당하며 각각 같은 Repository 프로토콜을 구현합니다. 두 구현체는 공통 DTO와 `OpenF1RaceDetailCandidateDecoder`로 같은 해석·연결·변환을 적용합니다. API 구현체에는 번들 초기화나 데모 지원 목록을 두지 않고, 실제 API 실패 시 데모로 대체하지 않습니다. 두 자료는 순차 요청하며 하나라도 실패하면 전체 조회를 실패시킵니다.

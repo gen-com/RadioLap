@@ -70,6 +70,7 @@
 				RaceDetail/Data/Fixtures/drivers.json,
 				RaceDetail/Data/Fixtures/session_result.json,
 				RaceDetail/Data/OpenF1DriverDTO.swift,
+				RaceDetail/Data/OpenF1RaceDetailCandidateDecoder.swift,
 				RaceDetail/Data/OpenF1RaceDetailProvider.swift,
 				RaceDetail/Data/OpenF1SessionResultDTO.swift,
 				RaceDetail/Domain/RaceDetail.swift,
