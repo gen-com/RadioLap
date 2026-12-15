@@ -20,7 +20,7 @@ protocol RaceDetailUseCase: Sendable {
 | RaceDriver | driverNumber: Int, name: String, acronym: String?, teamName: String?, result: RaceResult? |
 | RaceResult | position: Int?, didNotFinish: Bool, didNotStart: Bool, isDisqualified: Bool |
 
-세 모델은 Equatable·Sendable이며 저장 속성은 let입니다. RaceDriver는 Identifiable이며 id는 driverNumber입니다. 이는 해당 상세 안에서만 유일하고, 다른 화면 이동에는 sessionID와 함께 사용합니다. 영구 드라이버 프로필이 아니며 번호·팀은 해당 세션의 값입니다.
+세 모델은 Sendable이며 저장 속성은 let입니다. RaceDetail은 Equatable, RaceDriver와 RaceResult는 Hashable입니다. RaceDriver는 Identifiable이며 id는 driverNumber입니다. 이는 해당 상세 안에서만 유일하고, 다른 화면 이동에는 sessionID와 함께 사용합니다. 영구 드라이버 프로필이 아니며 번호·팀은 해당 세션의 값입니다.
 
 Race.season은 목록이 검증한 세션의 시즌이고 Race.startsAt은 절대 시각입니다. 날짜에서 시즌을 계산하지 않습니다. 외부 DTO·연결 키·인원수·그룹·표시 문자열·화면 상태는 최종 모델에 포함하지 않습니다.
 

@@ -8,7 +8,7 @@ import SwiftUI
 /// 화면의 수명 동안 ViewModel을 소유하며, 조회 상태를 표시하고 화면 이동을 관리한다.
 struct RaceDetailView: View {
     @State private var viewModel: any RaceDetailPresentation
-    @State private var selection: DriverDestination?
+    @State private var selection: RaceDriver?
 
     private let driverRadioComponent: DriverRadioComponent
 
@@ -24,9 +24,7 @@ struct RaceDetailView: View {
                 RaceDetailContentView(
                     state: viewModel.state,
                     onReload: { viewModel.load() },
-                    onSelect: { driver in
-                        selection = DriverDestination(sessionID: viewModel.race.sessionID, driver: driver)
-                    }
+                    onSelect: { selection = $0 }
                 )
             }
             .padding(.horizontal, 24)
@@ -44,22 +42,8 @@ struct RaceDetailView: View {
             viewModel.load()
         }
         .onDisappear { viewModel.cancel() }
-        .navigationDestination(item: $selection) { destination in
-            DriverRadioView(race: viewModel.race, driver: destination.driver, component: driverRadioComponent)
+        .navigationDestination(item: $selection) { driver in
+            DriverRadioView(race: viewModel.race, driver: driver, component: driverRadioComponent)
         }
-    }
-}
-
-private struct DriverDestination: Hashable {
-    let sessionID: Int
-    let driver: RaceDriver
-
-    static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.sessionID == rhs.sessionID && lhs.driver.driverNumber == rhs.driver.driverNumber
-    }
-
-    func hash(into hasher: inout Hasher) {
-        hasher.combine(sessionID)
-        hasher.combine(driver.driverNumber)
     }
 }

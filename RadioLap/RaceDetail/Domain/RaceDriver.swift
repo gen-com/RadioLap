@@ -6,7 +6,7 @@
 import Foundation
 
 /// 특정 세션의 참가자 정보. 영구적인 드라이버 프로필을 나타내지 않는다.
-nonisolated struct RaceDriver: Identifiable, Equatable, Sendable {
+nonisolated struct RaceDriver: Identifiable, Hashable, Sendable {
     /// 제공된 드라이버 번호. 세션 내에서 유일하며 기능 간 식별에는 부모 sessionID도 함께 사용한다.
     let driverNumber: Int
 
