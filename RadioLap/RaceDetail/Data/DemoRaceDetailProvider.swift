@@ -38,7 +38,9 @@ nonisolated struct DemoRaceDetailProvider: RaceDetailRepository {
             let responses = try await loadResponses(sessionID)
             try Task.checkCancellation()
             let candidate = try decoder.decode(
-                drivers: responses.drivers, results: responses.results, sessionID: sessionID
+                drivers: responses.drivers,
+                results: responses.results,
+                sessionID: sessionID
             )
             try Task.checkCancellation()
             return candidate

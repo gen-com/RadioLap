@@ -60,8 +60,13 @@ nonisolated struct RaceListInteractor: RaceListUseCase {
                   end > start, end < endedBefore,
                   let name = meetingName(for: candidate, year: year)
             else { continue }
-            return Race(sessionID: id, season: season, name: name, startsAt: start,
-                        location: agreedLocation(of: candidates))
+            return Race(
+                sessionID: id,
+                season: season,
+                name: name,
+                startsAt: start,
+                location: agreedLocation(of: candidates)
+            )
         }
         return nil
     }

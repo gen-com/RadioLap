@@ -29,10 +29,12 @@ nonisolated struct OpenF1RaceListProvider: RaceListRepository {
     /// 대회와 레이스 세션 자료를 순차 요청한다.
     private func requestResponses(year: Int) async throws -> (meetings: Data, sessions: Data) {
         let meetings = try await client.request(OpenF1Request(
-            path: .meetings, query: MeetingsQuery(year: year)
+            path: .meetings,
+            query: MeetingsQuery(year: year)
         ))
         let sessions = try await client.request(OpenF1Request(
-            path: .sessions, query: SessionsQuery(year: year, sessionName: "Race")
+            path: .sessions,
+            query: SessionsQuery(year: year, sessionName: "Race")
         ))
         return (meetings, sessions)
     }

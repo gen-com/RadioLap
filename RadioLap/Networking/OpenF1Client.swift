@@ -63,8 +63,11 @@ nonisolated struct OpenF1Client: Sendable {
     }
 
     private func urlRequest(for request: OpenF1Request) throws -> URLRequest {
-        var result = URLRequest(url: try url(for: request), cachePolicy: .reloadIgnoringLocalCacheData,
-                                timeoutInterval: Self.requestTimeout)
+        var result = URLRequest(
+            url: try url(for: request),
+            cachePolicy: .reloadIgnoringLocalCacheData,
+            timeoutInterval: Self.requestTimeout
+        )
         result.httpMethod = request.method.rawValue
         request.headers.forEach { result.setValue($0.value, forHTTPHeaderField: $0.key) }
         if let body = request.body {

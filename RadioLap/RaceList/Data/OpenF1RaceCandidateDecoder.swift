@@ -37,7 +37,8 @@ nonisolated struct OpenF1RaceCandidateDecoder: Sendable {
             if let date = formatter.date(from: text) { return date }
         }
         throw DecodingError.dataCorruptedError(
-            in: container, debugDescription: "시차를 포함한 ISO 8601 날짜가 필요합니다."
+            in: container,
+            debugDescription: "시차를 포함한 ISO 8601 날짜가 필요합니다."
         )
     }
 
@@ -70,9 +71,12 @@ nonisolated struct OpenF1RaceCandidateDecoder: Sendable {
         from session: OpenF1SessionDTO, linkedMeetings: [RaceMeetingCandidate]
     ) -> RaceCandidate {
         RaceCandidate(
-            sessionID: session.sessionKey, season: session.year,
-            kind: sessionKind(session.sessionName), isCancelled: session.isCancelled,
-            startsAt: session.dateStart, endsAt: session.dateEnd,
+            sessionID: session.sessionKey,
+            season: session.year,
+            kind: sessionKind(session.sessionName),
+            isCancelled: session.isCancelled,
+            startsAt: session.dateStart,
+            endsAt: session.dateEnd,
             location: session.location == "" ? nil : session.location,
             linkedMeetings: linkedMeetings
         )
