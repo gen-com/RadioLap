@@ -5,10 +5,9 @@
 
 import SwiftUI
 
-/// 화면의 수명 동안 ViewModel을 소유하며, 조회 상태를 표시하고 화면 이동을 관리한다.
 struct RaceListView: View {
     @State private var viewModel: any RaceListPresentation
-    @State private var selection: RaceDestination?
+    @State private var selection: Race?
 
     private let raceDetailComponent: RaceDetailComponent
 
@@ -26,7 +25,7 @@ struct RaceListView: View {
                     RaceListContentView(
                         state: viewModel.state,
                         season: viewModel.season,
-                        onSelect: { selection = RaceDestination(race: $0) },
+                        onSelect: { selection = $0 },
                         onRetry: { viewModel.load() }
                     )
                 }
@@ -45,8 +44,8 @@ struct RaceListView: View {
             viewModel.load()
         }
         .onDisappear { viewModel.cancel() }
-        .navigationDestination(item: $selection) { destination in
-            RaceDetailView(race: destination.race, component: raceDetailComponent)
+        .navigationDestination(item: $selection) { race in
+            RaceDetailView(race: race, component: raceDetailComponent)
         }
     }
 }
@@ -80,17 +79,5 @@ private struct RaceListSeasonHeaderView: View {
                 .padding(.vertical, 4)
                 .background(.quaternary, in: RoundedRectangle(cornerRadius: 5))
         }
-    }
-}
-
-private struct RaceDestination: Hashable {
-    let race: Race
-
-    static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.race.sessionID == rhs.race.sessionID
-    }
-
-    func hash(into hasher: inout Hasher) {
-        hasher.combine(race.sessionID)
     }
 }

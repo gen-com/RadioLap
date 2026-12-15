@@ -25,7 +25,7 @@ protocol RaceListUseCase: Sendable {
 반환 모델은 다음 의미를 갖습니다.
 
 ```swift
-struct Race: Identifiable, Equatable, Sendable {
+struct Race: Identifiable, Hashable, Sendable {
     let sessionID: Int
     let season: Int
     let name: String
