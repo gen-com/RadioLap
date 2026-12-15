@@ -43,7 +43,7 @@ private struct RaceDriverGroupsView: View {
             Text("드라이버 순위")
                 .font(.title2.weight(.semibold))
                 .accessibilityAddTraits(.isHeader)
-            Text("OpenF1 결승 결과 · \(groups.reduce(0) { $0 + $1.drivers.count })명")
+            Text("OpenF1 레이스 결과 · \(groups.reduce(0) { $0 + $1.drivers.count })명")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
             LazyVStack(alignment: .leading, spacing: 0) {
