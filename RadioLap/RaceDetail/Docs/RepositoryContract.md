@@ -72,9 +72,7 @@ meeting_key, 드라이버의 대체 이름·사진·팀 색상, 결과의 durati
 
 ## 데모 자료 공급 경계
 
-요청 sessionID에 해당하는 상세의 drivers·session_result 파일을 읽습니다. 목록의 sessions·meetings 파일을 다시 읽거나 시즌 저장 자료를 선별하지 않습니다. 파일·번들 구성은 Data 내부에 둡니다.
-
-파일 누락·읽기 실패도 조회 실패로 전달합니다.
+`DemoRaceDetailProvider`는 주입받은 자료 공급 함수에 요청 sessionID를 전달해 참가자·결과 원본을 받습니다. 자료 공급의 실패도 조회 실패로 전달합니다.
 
 ## 실패와 취소
 

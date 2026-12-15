@@ -14,19 +14,6 @@ nonisolated struct DemoRaceDetailProvider: RaceDetailRepository {
         self.loadResponses = loadResponses
     }
 
-    /// 세션별 리소스 이름으로 번들의 참가자·결과 자료를 읽는다. 초기화 자체로 조회하지 않는다.
-    init(bundle: Bundle, sessionResources: [Int: (drivers: String, results: String)]) {
-        self.init { sessionID in
-            guard let names = sessionResources[sessionID],
-                  let drivers = bundle.url(forResource: names.drivers, withExtension: "json"),
-                  let results = bundle.url(forResource: names.results, withExtension: "json")
-            else { throw CocoaError(.fileNoSuchFile) }
-            let driversData = try Data(contentsOf: drivers)
-            try Task.checkCancellation()
-            return (driversData, try Data(contentsOf: results))
-        }
-    }
-
     /// 요청 세션의 자료를 해석하고 중복과 연결 부재를 보존한 후보를 반환한다.
     /// - Parameter sessionID: 목록에서 선택한 세션 식별자.
     /// - Returns: 정제 전 참가자와 미연결 결과. 반환 순서는 보장하지 않는다.
