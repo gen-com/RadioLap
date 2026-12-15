@@ -1,126 +1,112 @@
 # 레이스 상세 Repository 계약
 
-[기능 목적](../README.md)에 필요한 참가자·결과 자료를 조회·해석·연결하여 정제 전 후보로 제공합니다. 참가자 정규화·중복 처리와 최종 상세 구성은 [UseCase 계약](UseCaseContract.md), 화면 동작은 [화면 상태 계약](PresentationState.md)을 따릅니다.
+[기능 목적](../README.md)과 [현재 작업 범위](../AGENTS.md#현재-작업-범위)를 바탕으로, 상세 구성 전 후보를 제공하는 계약입니다. 정규화·중복 처리와 상세 구성은 [UseCase 계약](UseCaseContract.md)을 따릅니다.
 
 ## 책임과 입출력
 
+Repository는 참가자와 결과 자료를 요청하고, 외부 응답을 해석·연결하여 도메인 모델로 변환합니다. 문자열을 정규화하거나 중복을 제거하지 않으며, 반환 순서를 보장하지 않습니다.
+
 ```swift
-protocol RaceDetailRepository: Sendable {
+nonisolated protocol RaceDetailRepository: Sendable {
     func fetchRaceDetailCandidate(sessionID: Int) async throws -> RaceDetailCandidate
 }
 ```
 
-입력은 목록에서 선택한 Race의 sessionID이며 별도의 숫자 범위 제한을 두지 않습니다. Race의 기본 정보는 UseCase가 보존하며 Repository에는 전달하지 않습니다. 세션·대회를 재조회하거나 결승·취소·종료 여부를 재판정하지 않습니다.
-
-반환값은 외부 응답 형식과 독립적인 Domain 후보입니다. 필수 필드의 해석과 참가자·결과 연결은 완료하지만 문자열 정규화·중복 제거·표시 정렬은 하지 않습니다. 이 계약은 목표 설계이며 현재 코드와 테스트의 반영·검증 완료를 뜻하지 않습니다.
+| 항목 | 의미 |
+| --- | --- |
+| `sessionID` | 목록에서 선택한 레이스의 세션 식별자. 자료 요청 범위를 지정합니다. 레이스의 기본 정보는 UseCase가 보존하므로 전달하지 않습니다. |
+| `RaceDetailCandidate` | 외부 응답 형식과 독립적인 정제 전 도메인 모델. 중복과 연결되지 않은 결과를 보존합니다. |
+| 빈 후보 | 조회는 성공했으나 참가자와 결과가 모두 없는 경우입니다. |
 
 ## RaceDetailCandidate의 구성
 
-| 속성 | 내용 |
+`RaceDetailCandidate`는 Repository가 제공하고 UseCase가 검증·정리하는 도메인 모델입니다. 다음 속성과 타입을 사용합니다.
+
+```swift
+nonisolated struct RaceDetailCandidate: Equatable, Sendable {
+    let drivers: [Driver]
+    let unmatchedResults: [UnmatchedResult]
+
+    nonisolated struct Driver: Equatable, Sendable {
+        let driverNumber: Int
+        let name: String
+        let acronym: String?
+        let teamName: String?
+        let results: [RaceResult]
+    }
+
+    nonisolated struct UnmatchedResult: Equatable, Sendable {
+        let driverNumber: Int
+        let result: RaceResult
+    }
+}
+```
+
+| 속성 | 의미와 변환 기준 |
 | --- | --- |
-| drivers | 참가자 후보 목록. driverNumber: Int, name: String, acronym: String?, teamName: String?, results: [RaceResult] |
-| unmatchedResults | 참가자에 연결되지 않은 결과 목록. driverNumber: Int, result: RaceResult |
+| `drivers` | 해당 세션의 참가자 레코드. 같은 번호의 레코드가 여러 개여도 모두 담습니다. |
+| `unmatchedResults` | 같은 번호의 참가자가 없는 결과. 정합성은 UseCase가 판단하므로 버리지 않습니다. |
+| `Driver.name` | 드라이버 이름 원문. 빈 문자열과 공백도 그대로 둡니다. |
+| `Driver.acronym`, `Driver.teamName` | 약칭과 팀 이름 원문. 누락·null은 nil이며 빈 문자열과 공백은 그대로 둡니다. |
+| `Driver.results` | 같은 번호의 모든 결과. 빈 배열은 결과 미제공이며, 결과가 있고 `position`만 nil인 순위 없음과 구분합니다. |
 
-자식 타입은 RaceDetailCandidate 내부의 Driver·UnmatchedResult입니다. RaceResult는 position: Int?와 didNotFinish·didNotStart·isDisqualified: Bool을 가지며 최종 모델과 공유합니다. 후보 모델은 Equatable·Sendable이며 저장 속성은 let입니다. 세션·대회 후보와 Race 기본 정보는 포함하지 않습니다.
+`RaceResult`는 최종 모델과 함께 쓰며 선언은 [UseCase 계약](UseCaseContract.md#책임과-입출력)에 있습니다.
 
-- results가 비면 결과 레코드 미제공입니다. 결과가 있고 position만 nil이면 순위 없음입니다.
-- 참가자·결과가 모두 비면 drivers·unmatchedResults가 빈 후보를 반환합니다. 조회 실패와 구분합니다.
-- 동일·상충 중복을 모두 보존합니다. 같은 번호의 참가자 레코드가 여러 개면 각 레코드에 해당 번호의 모든 결과를 연결합니다.
-- 배열 순서는 보장하지 않으며 드라이버를 임의로 제거하지 않습니다.
-- 응답의 session_key는 Data에서 요청 범위를 검증하는 데 사용하며 후보에 중복 저장하지 않습니다.
+변환의 세부 기준은 [완료기준의 Repository 항목](CompletionCriteria.md#1-repository)을 따르며, 다음 원칙에서 나옵니다.
+
+- Repository는 받은 값을 고치거나 고르지 않습니다. 정규화와 중복·충돌 판단은 [UseCase 계약](UseCaseContract.md#중복과-결과-구성)이 정하므로 원문 문자열과 중복 레코드를 그대로 전달합니다.
+- 요청 세션과의 일치는 Repository가 확인을 끝냅니다. UseCase가 다시 확인하지 않으므로 후보 모델에 `session_key`를 포함하지 않습니다.
+- 후보 모델에 JSON 구조, 외부 필드명, 화면 표시 문자열을 노출하지 않습니다. 세션·대회 정보와 레이스의 기본 정보도 포함하지 않습니다.
 
 ## 요청과 연결
 
-요청한 sessionID로 drivers와 session_result 자료를 조회하고 session_key + driver_number로 연결합니다. 이름·배열 순서·순위로 연결하지 않습니다. 두 자료 중 하나라도 조회·해석에 실패하면 전체 오류를 전달합니다. 드라이버별 추가 요청이나 세션·대회·라디오·랩·스틴트 조회는 하지 않습니다. 실제 API 공급은 아래 기준을 따릅니다.
+Repository는 요청한 세션의 참가자와 결과 자료를 얻어 `session_key`와 `driver_number`로 연결합니다. 두 요청은 서로의 결과에 의존하지 않으며 드라이버마다 추가 요청하지 않습니다. OpenF1 Provider가 세션 11436에 보내는 요청은 다음과 같습니다.
 
-- 요청과 다른 session_key가 있으면 전체 오류입니다. 정상 자료와 섞여 있어도 조용히 제외하지 않습니다.
-- 참가자가 없는 결과는 unmatchedResults로 보존합니다. 참가자를 생성하거나 결과를 버리지 않습니다.
-- Race는 meeting_key를 전달하지 않습니다. 상세는 meeting_key를 연결·검증에 사용하지 않고 미사용 필드로 취급합니다.
-- 여러 응답의 원자적 스냅샷은 보장하지 않습니다. 해당 조회에서 얻은 자료를 연결합니다.
-- Provider 구현은 자료 요청과 응답의 해석·연결·변환을 호출자의 액터를 벗어나 실행합니다.
+```http
+GET https://api.openf1.org/v1/drivers?session_key=11436
+GET https://api.openf1.org/v1/session_result?session_key=11436
+```
 
-## 합의한 사용 필드 매핑과 입력 검증
+연결과 변환의 세부 기준은 [완료기준의 Repository 항목](CompletionCriteria.md#1-repository)을 따릅니다. API 정보는 [OpenF1 문서](https://openf1.org/docs/)를 참고합니다.
 
-공식 필드 의미와 앱의 수용 조건은 구분합니다. 아래 필수성·타입·누락·null 처리는 RadioLap의 확정 정책이며, 모든 API 응답의 스키마 보장을 뜻하지 않습니다. Fixtures의 표본 값이 허용 규칙을 대신하지 않습니다.
+- 요청과 다른 세션의 자료가 섞여 있으면 골라 쓰지 않고 전체 실패로 봅니다. 참가자가 없는 결과는 버리지 않고 `unmatchedResults`에 그대로 전달합니다.
+- 한 자료의 조회 실패를 결과 미제공이나 빈 참가자로 바꾸지 않습니다. 둘 중 하나라도 얻지 못하면 전체 실패입니다.
+- 두 응답이 같은 시점의 자료라는 것은 보장하지 않습니다. 해당 조회에서 얻은 자료를 그대로 연결합니다.
+- Provider는 자료 요청과 응답의 해석·연결·변환을 호출자의 액터를 벗어나 실행합니다.
 
-| 원본 필드 | 반환 또는 검증 용도 |
+요청 조립과 전송, 오류·취소 전달은 [네트워킹](../../../docs/NETWORKING.md)을 따릅니다. 실제 API 요청이 실패해도 데모 자료로 대체하지 않습니다.
+
+## 사용 필드
+
+Repository가 읽는 필드는 아래가 전부입니다. 그 밖의 필드는 응답에 있어도 사용하지 않습니다.
+
+| 원본 필드 | 후보에서의 쓰임 |
 | --- | --- |
-| drivers.session_key · session_result.session_key | 요청 sessionID 일치 확인 |
-| drivers.driver_number · session_result.driver_number | 참가자 후보의 driverNumber와 결과 연결 |
-| drivers.full_name | 참가자 후보의 name. 다른 이름 필드로 대체하지 않음 |
-| drivers.name_acronym | 참가자 후보의 acronym |
-| drivers.team_name | 참가자 후보의 teamName |
-| session_result.position | 결과의 position |
-| session_result.dnf · session_result.dns · session_result.dsq | didNotFinish · didNotStart · isDisqualified |
+| `drivers.session_key`, `session_result.session_key` | 요청한 세션과의 일치 확인. 후보에 담지 않습니다. |
+| `drivers.driver_number`, `session_result.driver_number` | `driverNumber`. 참가자와 결과를 연결합니다. |
+| `drivers.full_name` | `Driver.name` |
+| `drivers.name_acronym` | `Driver.acronym` |
+| `drivers.team_name` | `Driver.teamName` |
+| `session_result.position` | `RaceResult.position` |
+| `session_result.dnf`, `dns`, `dsq` | `RaceResult.didNotFinish`, `didNotStart`, `isDisqualified` |
 
-| 입력 필드 | 허용 조건 |
-| --- | --- |
-| session_key | 필수 정수. 요청 sessionID와 일치해야 함 |
-| driver_number | 필수 정수. 제공된 번호를 그대로 보존 |
-| full_name | 필수 문자열. 공백과 빈 문자열을 포함해 그대로 보존 |
-| name_acronym · team_name | 선택 문자열. 누락·null은 nil, 빈 값·공백은 그대로 보존 |
-| position | 선택 정수. 누락·null은 nil, 제공된 정수는 그대로 보존 |
-| dnf · dns · dsq | 각각 필수 Boolean. 누락·null·다른 타입은 오류 |
+필드별 필수 여부와 누락·null·타입 오류의 처리는 [완료기준의 Repository 항목](CompletionCriteria.md#1-repository)을 따르며, 다음 원칙에서 나옵니다.
 
-정수 값은 Swift Int로 표현 가능해야 하며 다른 타입이나 비정수 값을 변환하지 않습니다. 별도의 숫자 범위 제한 없이 제공된 값을 보존합니다.
-
-## 응답 검증 범위
-
-JSON 문법 오류, 배열이 아닌 최상위 응답, 객체가 아닌 원소, 사용하는 필드의 타입·필수성 오류와 Int 표현 범위 초과는 전체 실패입니다. 미사용 필드와 알 수 없는 필드는 무시합니다.
-
-meeting_key, 드라이버의 대체 이름·사진·팀 색상, 결과의 duration·gap_to_leader·number_of_laps·points는 사용하지 않습니다. 날짜는 상세 Repository의 조회·해석 대상이 아닙니다.
-
-## 데모 자료 공급 경계
-
-`DemoRaceDetailProvider`는 주입받은 자료 공급 함수에 요청 sessionID를 전달해 참가자·결과 원본을 받습니다. 자료 공급의 실패도 조회 실패로 전달합니다.
+- 필수 여부와 타입은 이 앱이 정한 수용 조건입니다. OpenF1이 모든 응답에서 보장하는 형식이 아니며, 테스트 자료의 표본 값이 규칙을 대신하지 않습니다.
+- 실제 자료에 순위가 없는 결과가 있으므로 순위는 선택으로 받습니다. OpenF1의 [결과 수집 코드](https://github.com/br-g/openf1/blob/main/src/openf1/services/f1_scraping/session_result.py)가 실격·미분류·빈 순위 칸을 값 없음으로 바꾸기 때문입니다. 세 상태는 빠진 값을 false로 채우면 문제없는 결과로 보이므로 필수로 받습니다.
+- 결과는 공식 발표 뒤에 제공됩니다. 레이스가 끝난 뒤에도 결과가 아직 없을 수 있으므로, 결과가 없는 참가자를 버리지 않고 결과 미제공으로 전달합니다.
 
 ## 실패와 취소
 
-통신·HTTP·파일 읽기·응답 해석·연결 정합성 오류를 전달합니다. 구체 일반 오류 타입은 Data 구현 사항이며 공개 계약으로 강제하지 않습니다. 사용자 안내 문자열은 만들지 않습니다. 취소는 CancellationError로 통일합니다.
+호출자가 빈 후보, 실패, 취소를 구분할 수 있도록 세 결과를 서로 바꾸지 않습니다. 세부 기준은 [완료기준의 Repository 항목](CompletionCriteria.md#1-repository)을 따릅니다.
 
-### 취소 확인 지점
-| 시점 | 동작 |
+| 상황 | 호출자가 받는 것 |
 | --- | --- |
-| 자료 읽기·네트워크 요청을 마친 직후 | 취소를 관찰하면 해석·연결·변환을 시작하지 않음 |
-| 최종 결과 반환 직전 | 정상 빈 결과를 포함해 취소 확인 |
-| 일반 오류를 외부로 전달하기 직전 | Repository 작업의 취소 여부를 확인하여 전달 오류 결정 |
+| 참가자와 결과가 모두 없음 | 빈 `RaceDetailCandidate` |
+| 통신·HTTP 오류, 자료 읽기 실패, 응답의 해석 실패, 요청과 다른 세션의 자료 | 오류 |
+| 호출 작업이 취소됨, 자료 공급이 취소를 전달함 | `CancellationError` |
+| 오류와 취소가 겹침 | 오류를 전달하기 전에 취소를 관찰하면 `CancellationError` |
 
-파일 읽기·디코딩 같은 동기 작업 도중 취소되면 작업이 끝난 다음 확인 지점에서 관찰할 수 있습니다. 동기 작업이 오류로 끝나면 일반 오류 전달 전 확인 정책을 적용합니다.
+오류의 구체 타입과, 실패가 여럿일 때 어느 오류를 전달할지는 공개 계약으로 정하지 않습니다. 오류를 사용자에게 어떻게 안내할지는 Presentation의 책임입니다.
 
-### 오류·취소 경합
-| 상황 | 반환 정책 |
-| --- | --- |
-| 이미 취소된 작업으로 호출 | CancellationError 전달 |
-| 일반 오류 발생 후 오류 전달 직전 취소 관찰 | CancellationError를 우선 전달 |
-| 일반 오류 발생 후 마지막 확인에서도 취소되지 않음 | 원래 오류 전달 |
-| 전송 계층의 취소 오류 수신 | CancellationError로 통일. 아래 하위 요청 정리 규칙 적용 |
-| 성공 또는 오류가 이미 반환된 뒤 취소 | 반환 결과를 소급 변경하지 않음 |
-
-취소가 발생한 실제 시각만으로 항상 우선권을 부여하지 않습니다. 오류 전달 전 확인 지점에서 관찰한 취소를 우선하며, 마지막 확인 이후 반환까지 발생한 취소를 놓칠 수 있습니다. 화면은 별도로 요청 유효성을 검사합니다.
-
-### 병렬 요청의 실패와 정리
-- 호출자가 Repository 작업을 취소한 경우 위 확인 정책에 따라 CancellationError를 전달합니다.
-- 일반 실패 때문에 다른 하위 요청을 취소하여 정리하는 경우, 그 정리 과정의 취소가 원래 실패를 덮지 않도록 합니다. 하위 요청의 취소 상태를 Repository 작업 자체의 취소로 간주하지 않습니다.
-- 정리 중 호출자 취소도 발생했다면 오류 전달 직전 Repository 작업의 취소 확인을 적용합니다.
-- 일반 오류가 여러 개 발생하면 먼저 관찰한 오류 하나를 전달합니다. 병렬 실행에서 항상 같은 오류 종류가 선택되는 것은 보장하지 않습니다.
-- 이 규칙은 병렬 요청을 구현할 경우의 계약이며, 병렬화를 의무화하거나 취소를 무시하는 하위 작업의 즉시 종료를 보장하지 않습니다.
-
-## 검증 경계
-
-Repository 검증은 참가자·결과 요청, 후보 반환, 중복·결과 부재·미연결 결과 보존과 실패·취소를 확인합니다. 참가자 정규화·중복 통합·결과 정합성과 전달받은 Race 보존은 UseCase 검증에서 다룹니다. 일반 오류는 구체 타입이나 여러 실패 사이의 고정 우선순위를 보장하지 않습니다. 늦은 응답의 화면 반영 차단은 Presentation 책임입니다.
-
-## 공식 자료에서 확인한 내용
-
-[OpenF1 공식 문서](https://openf1.org/docs/)와 결과 수집 코드에서 확인한 근거입니다.
-
-- [Drivers](https://openf1.org/docs/#drivers)는 세션 참가자의 이름·약칭·팀 정보를 제공합니다.
-- [Session result](https://openf1.org/docs/#session-result)의 position은 세션 종료 시 최종 순위이며, dnf·dns·dsq는 각각 미완주·미출발·실격을 나타내는 별도 필드입니다. 결과는 공식 발표 후 제공되므로 목록의 종료 판단이 결과 준비 완료를 보장하지 않습니다.
-- [결과 수집 코드](https://github.com/br-g/openf1/blob/main/src/openf1/services/f1_scraping/session_result.py)는 DQ·NC·빈 순위 셀을 None으로 변환하고 각 상태를 Boolean으로 생성합니다. 이는 해당 수집 경로의 처리이며 모든 응답의 제약을 보장하지 않습니다.
-
-필드의 필수성·누락·null 처리와 상태 조합은 예제나 수집 코드만으로 확정하지 않습니다. 순위 누락·null 수용, 상태 필드 누락 거부, 각 상태의 독립적 보존은 앞서 정한 앱 정책입니다. 상태 사이의 우선순위나 상태에 따른 순위 제거 규칙을 추론하지 않습니다.
-
-## 실제 API 공급
-
-OpenF1의 `drivers?session_key=…`와 `session_result?session_key=…`를 사용합니다. 요청 조립과 전송, 오류·취소 전달은 [네트워킹](../../../docs/NETWORKING.md)을 따릅니다.
-
-`DemoRaceDetailProvider`는 파일 공급, `OpenF1RaceDetailProvider`는 실제 API 요청을 담당하며 각각 같은 Repository 프로토콜을 구현합니다. 두 구현체는 공통 DTO와 `OpenF1RaceDetailCandidateDecoder`로 같은 해석·연결·변환을 적용합니다. API 구현체에는 번들 초기화나 데모 지원 목록을 두지 않고, 실제 API 실패 시 데모로 대체하지 않습니다. 두 자료는 순차 요청하며 하나라도 실패하면 전체 조회를 실패시킵니다.
+취소는 전송에 전파합니다. 다만 결과를 반환하기 직전의 확인 뒤에 일어난 취소는 놓칠 수 있으며, 늦은 응답을 화면에 반영할지는 [화면 상태 계약](PresentationState.md#조회와-취소)이 정합니다.
