@@ -87,6 +87,7 @@
 				RaceList/Data/Fixtures/meetings.json,
 				RaceList/Data/Fixtures/sessions.json,
 				RaceList/Data/OpenF1MeetingDTO.swift,
+				RaceList/Data/OpenF1RaceCandidateDecoder.swift,
 				RaceList/Data/OpenF1RaceListProvider.swift,
 				RaceList/Data/OpenF1SessionDTO.swift,
 				RaceList/Domain/Race.swift,
