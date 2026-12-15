@@ -22,7 +22,7 @@ final class RaceListViewModel: RaceListPresentation {
     /// - Parameters:
     ///   - useCase: 표시할 결승 목록을 제공한다.
     ///   - now: load 호출마다 한 번 읽는 종료 판단 기준 시각.
-    init(useCase: any RaceListUseCase, now: @escaping () -> Date = Date.init) {
+    init(useCase: any RaceListUseCase, now: @escaping () -> Date = { .now }) {
         self.useCase = useCase
         self.now = now
     }
