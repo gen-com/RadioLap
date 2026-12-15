@@ -16,7 +16,7 @@ struct RaceListContentView: View {
         case .idle: EmptyView()
         case .loading: RaceListLoadingView()
         case .content(let races): RaceListRowsView(races: races, onSelect: onSelect)
-        case .empty: RaceListMessageView(text: "\(season) 시즌에 조회할 수 있는 종료된 결승이 없습니다", symbol: "flag.checkered")
+        case .empty: RaceListMessageView(text: "\(season) 시즌에 조회할 수 있는 종료된 레이스가 없습니다", symbol: "flag.checkered")
         case .failed(let message): RaceListFailureView(message: message, onRetry: onRetry)
         }
     }
