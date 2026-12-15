@@ -16,7 +16,6 @@ nonisolated struct RaceListInteractor: RaceListUseCase {
 
     @concurrent
     func fetchRaces(year: Int, endedBefore: Date) async throws -> [Race] {
-        try Task.checkCancellation()
         let candidates = try await repository.fetchRaceCandidates(year: year)
         try Task.checkCancellation()
 
