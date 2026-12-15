@@ -13,13 +13,13 @@
 데모 Provider·Interactor·ViewModel·재생 정책 객체와 AVPlayer 연동을 구현하고 테스트 타깃에 연결했습니다. Repository·UseCase·ViewModel·재생 정책 테스트와 기존 목록·상세 회귀 테스트, 시뮬레이터 대상 앱 빌드가 통과했습니다. View·Component와 상세 목적지를 연결했으며 상세에서 Race·RaceDriver를 보존해 전달합니다. 재생 객체는 각 라디오 화면 진입 시 한 번 생성합니다.
 
 - 구현: DemoDriverRadioProvider·OpenF1DriverRadioProvider와 교신·랩·순위·스틴트 DTO, DriverRadioInteractor, DriverRadioViewModel, RadioPlayer, AVPlayerRadioAudioTransport. 재생 정책은 RadioAudioTransport 대역으로 확인하고 실제 시스템 이벤트 연결은 코드로 검토했습니다.
-- 사용자 확인: 실제 소리의 청취·중지, 화면 예외 상태·시간대 변경, 실제 목적지 연결 후 상세 스크롤 보존을 확인했습니다.
+- 사용자 확인: 실제 소리의 청취·중지, 화면 예외 상태·시간대 변경을 확인했습니다.
 - 직접 확인: 시뮬레이터에서 드라이버 3의 교신 목록·선택·상황·근거 펼치기·마지막 확인 랩 표시, 원격 오디오의 재생 상태·진행·일시정지·이어 듣기·종료, 앱 전환 후 자동 재개 방지, 다른 교신 선택 시 초기화와 상세 복귀·재진입을 확인했습니다. 드라이버 81의 공개 라디오 빈 결과도 확인했습니다.
 - 검증 경계: 자동 테스트·시뮬레이터 확인과 사용자의 직접 확인을 구분합니다. 목록·상세의 기존 별도 미검증 항목은 이번 확인 범위에 포함하지 않습니다.
 
 ## 화면·재생 합의
 
-상세 동작은 [화면 계약](Docs/PresentationState.md)과 [재생 계약](Docs/PlaybackContract.md)을 따릅니다. 자료별 조회 상태와 교신 선택·상황 연결 결과는 ViewModel, 오디오 상태·진행 위치·중단은 재생 담당 객체, 표시·이동·스크롤은 View가 담당합니다. Component는 의존성을 조립합니다.
+상세 동작은 [화면 계약](Docs/PresentationState.md)과 [재생 계약](Docs/PlaybackContract.md)을 따릅니다. 자료별 조회 상태와 교신 선택·상황 연결 결과는 ViewModel, 오디오 상태·진행 위치·중단은 재생 담당 객체, 표시·이동은 View가 담당합니다. Component는 의존성을 조립합니다.
 
 최초에는 교신을 모두 접고 자동 선택·재생하지 않습니다. 선택한 하나만 펼치며 접기·다른 교신 선택·상세 복귀 시 재생을 중지하고 위치를 초기화합니다. 자료별 재시도는 다른 성공 자료와 선택·재생을 유지합니다. 앱 비활성화·외부 중단은 화면이 유지되는 동안 위치를 보존하되 자동 재개하지 않습니다.
 
