@@ -18,7 +18,7 @@ protocol RaceDetailPresentation: AnyObject, Observable {
     /// 마지막 유효 요청의 결과만 상태에 반영한다.
     func load()
 
-    /// 진행 중인 요청을 취소·무효화하고 즉시 cancelled로 전환한다.
+    /// 진행 중인 요청을 취소·무효화하고 즉시 idle로 전환한다.
     /// 진행 중인 요청이 없으면 현재 상태를 유지하며, 취소된 요청의 늦은 응답은 반영하지 않는다.
     func cancel()
 }
