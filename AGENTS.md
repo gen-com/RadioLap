@@ -32,7 +32,7 @@
 | [DOCUMENTATION.md](docs/DOCUMENTATION.md) | Swift 파일 헤더와 Domain 모델·계약 프로토콜의 문서 주석 규칙입니다. |
 | [NETWORKING.md](docs/NETWORKING.md) | OpenF1 공통 클라이언트의 요청 조립·전송과 오류·취소 전달 규칙입니다. |
 | [TESTING.md](docs/TESTING.md) | 계약 기반 검증, AAA 구성, 가독성과 독립성에 관한 공통 원칙입니다. |
-| [와이어프레임 안내](docs/WIREFRAMES.md) | 화면 흐름·배치·예외 상태와 데이터 연결 기준입니다. |
+| [와이어프레임 안내](docs/WIREFRAMES.md) | 화면 흐름과 화면별 데이터 연결을 소개합니다. |
 
 화면을 검토할 때는 와이어프레임 안내를 읽고 [와이어프레임 바로 보기](https://gen-com.github.io/RadioLap/radio-lap.html)를 브라우저에서 엽니다.
 
