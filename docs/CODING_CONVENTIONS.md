@@ -21,6 +21,20 @@ guard let matches = meetingsByID[session.meetingKey], let first = matches.first
 else { throw DataError.missingMeeting(session.meetingKey) }
 ```
 
+## 여러 줄 호출
+
+- 호출이나 생성자의 인자가 한 줄에 들어가지 않으면 여는 괄호 뒤에서 줄을 바꾸고, 인자를 한 줄에 하나씩 한 단계 들여 씁니다. 닫는 괄호는 호출을 시작한 줄의 들여쓰기에 맞춰 따로 둡니다.
+- 여는 괄호 뒤에 인자를 이어 쓰고 다음 줄을 괄호 위치에 맞추지 않습니다.
+
+```swift
+RaceResult(
+    position: result.position,
+    didNotFinish: result.dnf,
+    didNotStart: result.dns,
+    isDisqualified: result.dsq
+)
+```
+
 ## SwiftUI 화면 구성
 
 - 개발자가 화면 구조와 각 View의 역할을 이해하기 쉽게 구성합니다. `body`에는 화면의 배치와 계층이 드러나도록 하고, 의미 있는 화면 영역은 별도 `View` 타입으로 분리합니다.
