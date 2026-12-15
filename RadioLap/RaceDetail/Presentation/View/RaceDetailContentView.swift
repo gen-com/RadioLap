@@ -5,7 +5,6 @@
 
 import SwiftUI
 
-/// 드라이버 영역의 상태를 표시하고 재조회·선택 이벤트를 상위 화면에 전달한다.
 struct RaceDetailContentView: View {
     let state: RaceDetailState
     let onReload: () -> Void
@@ -13,42 +12,45 @@ struct RaceDetailContentView: View {
 
     var body: some View {
         switch state {
-        case .idle:
-            Color.clear.frame(height: 1).accessibilityHidden(true)
-        case .loading:
-            VStack(spacing: 16) {
-                ProgressView()
-                Text("드라이버 정보를 불러오는 중입니다")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 48)
-        case .content(let groups):
-            VStack(alignment: .leading, spacing: 12) {
-                Text("드라이버 순위")
-                    .font(.title2.weight(.semibold))
-                    .accessibilityAddTraits(.isHeader)
-                Text("OpenF1 결승 결과 · \(groups.reduce(0) { $0 + $1.drivers.count })명")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                LazyVStack(alignment: .leading, spacing: 0) {
-                    ForEach(groups.indices, id: \.self) { index in
-                        RaceDriverGroupView(group: groups[index], onSelect: onSelect)
-                    }
+        case .idle: EmptyView()
+        case .loading: RaceDetailLoadingView()
+        case .content(let groups): RaceDriverGroupsView(groups: groups, onSelect: onSelect)
+        case .empty: RaceDetailMessageView(text: "참가 드라이버 정보가 없습니다", symbol: "person.2")
+        case .failed(let message): RaceDetailFailureView(message: message, onReload: onReload)
+        }
+    }
+}
+
+private struct RaceDetailLoadingView: View {
+    var body: some View {
+        VStack(spacing: 16) {
+            ProgressView()
+            Text("드라이버 정보를 불러오는 중입니다")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 48)
+    }
+}
+
+private struct RaceDriverGroupsView: View {
+    let groups: [RaceDriverGroup]
+    let onSelect: (RaceDriver) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("드라이버 순위")
+                .font(.title2.weight(.semibold))
+                .accessibilityAddTraits(.isHeader)
+            Text("OpenF1 결승 결과 · \(groups.reduce(0) { $0 + $1.drivers.count })명")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            LazyVStack(alignment: .leading, spacing: 0) {
+                ForEach(groups.indices, id: \.self) { index in
+                    RaceDriverGroupView(group: groups[index], onSelect: onSelect)
                 }
             }
-        case .empty:
-            RaceDetailMessageView(text: "참가 드라이버 정보가 없습니다", symbol: "person.2")
-        case .failed(let message):
-            VStack(spacing: 20) {
-                RaceDetailMessageView(text: message, symbol: "exclamationmark.circle")
-                Button("다시 시도", action: onReload)
-                    .buttonStyle(.borderedProminent)
-                    .tint(.primary)
-                    .accessibilityIdentifier("raceDetail.retry")
-            }
-            .frame(maxWidth: .infinity)
         }
     }
 }
@@ -78,6 +80,22 @@ private struct RaceDriverGroupView: View {
                 Divider()
             }
         }
+    }
+}
+
+private struct RaceDetailFailureView: View {
+    let message: String
+    let onReload: () -> Void
+
+    var body: some View {
+        VStack(spacing: 20) {
+            RaceDetailMessageView(text: message, symbol: "exclamationmark.circle")
+            Button("다시 시도", action: onReload)
+                .buttonStyle(.borderedProminent)
+                .tint(.primary)
+                .accessibilityIdentifier("raceDetail.retry")
+        }
+        .frame(maxWidth: .infinity)
     }
 }
 
