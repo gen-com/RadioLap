@@ -14,27 +14,19 @@
 - 읽기 전용 설명·검토·상태 확인에는 별도 승인이 필요하지 않습니다.
 
 ## 작업 원칙
-- 데이터와 Repository 입출력을 먼저 합의하고, 요구사항 → 계약 → 완료기준 → 테스트 → 구현으로 연결합니다. 기존 구현을 요구사항이나 검증 기준의 근거로 삼지 않습니다.
+- 계약을 먼저 합의하고, 요구사항 → 계약 → 완료기준 → 테스트 → 구현으로 연결합니다. 기존 구현을 요구사항이나 검증 기준의 근거로 삼지 않습니다.
 - 검토 가능한 단위로 작업을 나눕니다.
 - 목표·계약·구현 상태·검증 결과를 구분합니다. 실행하지 않은 검증은 완료로 표시하지 않습니다.
 - 실제 작업 기록으로 확인되는 판단과 기여만 설명합니다.
 - 기능별 AGENTS.md에서 필요한 문서로 이동하고, 보류한 정책과 승인 범위를 확인합니다. 현재 상태는 문서뿐 아니라 코드·작업 트리·검증 기록과 대조합니다.
 
-## 프로젝트 구성과 문서 활용
-
-### 프로젝트 구성
-
-| 경로 | 역할 |
-| --- | --- |
-| `RadioLap/` | iOS 앱 소스입니다. 기능별로 모델·계약·데이터·화면 책임을 나눕니다. |
-| `RadioLapTests/` | 기능별 테스트와 테스트 전용 자료입니다. |
-| `RadioLap.xcodeproj/` | Xcode에서 여는 프로젝트입니다. |
+## 문서 활용
 
 ### 공통 문서
 
 | 문서 | 역할 |
 | --- | --- |
-| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | 책임 분리·의존 방향·명명 규칙과 의존성 조립 기준입니다. |
+| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | 책임 분리·의존 방향과 의존성 조립 기준입니다. |
 | [CODING_CONVENTIONS.md](docs/CODING_CONVENTIONS.md) | 메서드 명명, guard, SwiftUI 화면 구성 규칙입니다. |
 | [COMMIT_CONVENTIONS.md](docs/COMMIT_CONVENTIONS.md) | 커밋 유형·변경 단위·계약 → 테스트 → 구현의 검토 순서입니다. |
 | [DOCUMENTATION.md](docs/DOCUMENTATION.md) | Swift 파일 헤더와 Domain 모델·Repository 계약의 문서 주석 규칙입니다. |
@@ -46,8 +38,8 @@
 
 ### 기능별 작업 안내
 
-| 문서 | 역할 |
-| --- | --- |
-| [레이스 목록 작업 안내](RadioLap/RaceList/AGENTS.md) | 목록의 문맥·Repository 계약·화면 상태·완료기준 진입점입니다. |
-| [레이스 상세 작업 안내](RadioLap/RaceDetail/AGENTS.md) | 상세의 목적·Repository·UseCase·화면 계약·완료기준 진입점입니다. |
-| [드라이버 라디오 작업 안내](RadioLap/DriverRadio/AGENTS.md) | 라디오의 목적·데이터·화면·재생 계약과 검증 경계의 진입점입니다. |
+각 기능의 목적·계약·완료기준은 기능별 작업 안내에서 시작합니다.
+
+- [레이스 목록](RadioLap/RaceList/AGENTS.md)
+- [레이스 상세](RadioLap/RaceDetail/AGENTS.md)
+- [드라이버 라디오](RadioLap/DriverRadio/AGENTS.md)
