@@ -7,7 +7,6 @@ import SwiftUI
 
 struct RaceDriverRowView: View {
     @ScaledMetric private var positionWidth = 32
-    @ScaledMetric private var acronymSize = 42
 
     let driver: RaceDriver
     let onSelect: () -> Void
@@ -25,6 +24,7 @@ struct RaceDriverRowView: View {
     }
 
     var body: some View {
+        let teamName = driver.teamName ?? "팀 정보 없음"
         Button(action: onSelect) {
             HStack(spacing: 12) {
                 Text(driver.result?.position.map(String.init) ?? "—")
@@ -32,25 +32,9 @@ struct RaceDriverRowView: View {
                     .monospacedDigit()
                     .frame(minWidth: positionWidth)
                 if let acronym = driver.acronym {
-                    Text(acronym)
-                        .font(.caption)
-                        .padding(8)
-                        .frame(minWidth: acronymSize, minHeight: acronymSize)
-                        .background(Color(.secondarySystemBackground), in: Capsule())
+                    RaceDriverAcronymView(acronym: acronym)
                 }
-                VStack(alignment: .leading, spacing: 5) {
-                    Text(driver.name).font(.body.weight(.medium))
-                    Text(driver.teamName ?? "팀 정보 없음")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                    if !statusLabels.isEmpty {
-                        Text(statusLabels.joined(separator: " · "))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .fixedSize(horizontal: false, vertical: true)
+                RaceDriverSummaryView(name: driver.name, teamName: teamName, statusLabels: statusLabels)
                 Image(systemName: "chevron.right")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.tertiary)
@@ -61,8 +45,44 @@ struct RaceDriverRowView: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(([positionLabel, driver.name, driver.teamName ?? "팀 정보 없음"] + statusLabels).joined(separator: ", "))
+        .accessibilityLabel(([positionLabel, driver.name, teamName] + statusLabels).joined(separator: ", "))
         .accessibilityHint("드라이버 라디오 화면으로 이동")
         .accessibilityIdentifier("raceDetail.driver.\(driver.driverNumber)")
+    }
+}
+
+private struct RaceDriverAcronymView: View {
+    @ScaledMetric private var size = 42
+
+    let acronym: String
+
+    var body: some View {
+        Text(acronym)
+            .font(.caption)
+            .padding(8)
+            .frame(minWidth: size, minHeight: size)
+            .background(Color(.secondarySystemBackground), in: Capsule())
+    }
+}
+
+private struct RaceDriverSummaryView: View {
+    let name: String
+    let teamName: String
+    let statusLabels: [String]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text(name).font(.body.weight(.medium))
+            Text(teamName)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            if !statusLabels.isEmpty {
+                Text(statusLabels.joined(separator: " · "))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
