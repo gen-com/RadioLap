@@ -20,7 +20,7 @@ final class RaceListViewModel: RaceListPresentation {
     private var loadingTask: Task<Void, Never>?
 
     /// - Parameters:
-    ///   - useCase: 표시할 결승 목록을 제공한다.
+    ///   - useCase: 표시할 레이스 목록을 제공한다.
     ///   - now: load 호출마다 한 번 읽는 종료 판단 기준 시각.
     init(useCase: any RaceListUseCase, now: @escaping () -> Date = { .now }) {
         self.useCase = useCase

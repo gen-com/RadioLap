@@ -8,7 +8,7 @@ import Foundation
 /// 정보 누락과 중복·충돌을 보존한 정제 전 세션 후보.
 /// 목록 표시 여부는 UseCase가 판단한다.
 nonisolated struct RaceCandidate: Equatable, Sendable {
-    /// 결승 식별과 중복 판단에 사용하는 세션 식별자. 확인할 수 없으면 nil이다.
+    /// 레이스 식별과 중복 판단에 사용하는 세션 식별자. 확인할 수 없으면 nil이다.
     let sessionID: Int?
 
     /// 세션의 시즌 연도. 확인할 수 없으면 nil이며 요청 시즌으로 보충하지 않는다.

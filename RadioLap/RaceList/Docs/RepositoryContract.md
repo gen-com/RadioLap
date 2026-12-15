@@ -14,7 +14,7 @@ protocol RaceListRepository: Sendable {
 
 | 항목 | 의미 |
 | --- | --- |
-| `year` | 요청할 시즌. 데이터 요청 범위를 지정하며 기기 시간대에 영향을 받지 않습니다. 반환할 결승의 시즌 확인은 UseCase가 수행합니다. |
+| `year` | 요청할 시즌. 데이터 요청 범위를 지정하며 기기 시간대에 영향을 받지 않습니다. 반환할 레이스의 시즌 확인은 UseCase가 수행합니다. |
 | `[RaceCandidate]` | 외부 응답 형식과 독립적인 정제 전 도메인 모델 목록. 정보 누락과 중복을 보존합니다. |
 | 빈 배열 | 조회는 성공했으나 제공할 후보 데이터가 없는 경우입니다. |
 
@@ -29,7 +29,7 @@ GET https://api.openf1.org/v1/meetings?year=2026
 GET https://api.openf1.org/v1/sessions?year=2026&session_name=Race
 ```
 
-결승 조건을 외부 요청에 전달하더라도 최종 반환할 레이스의 선별은 UseCase가 보장합니다. Repository는 받은 후보를 종료 여부·정보 유효성·중복 정책으로 제거하지 않습니다. API 정보는 [OpenF1 문서](https://openf1.org/docs/)를 참고합니다.
+레이스 세션 조건을 외부 요청에 전달하더라도 최종 반환할 레이스의 선별은 UseCase가 보장합니다. Repository는 받은 후보를 종료 여부·정보 유효성·중복 정책으로 제거하지 않습니다. API 정보는 [OpenF1 문서](https://openf1.org/docs/)를 참고합니다.
 
 - 대회와 세션은 식별자로 연결하며 응답 순서나 대회 이름으로 연결하지 않습니다.
 - 대회 정보가 연결되지 않아도 해당 세션 후보를 보존하고 연결 누락을 표현합니다.
@@ -67,9 +67,9 @@ enum RaceSessionKind: Equatable, Sendable {
 
 | 속성 | 의미와 변환 기준 |
 | --- | --- |
-| `sessionID` | 세션의 `session_key`. 식별할 수 없으면 nil로 표현합니다. 결승 식별과 중복 판단에 사용합니다. |
+| `sessionID` | 세션의 `session_key`. 식별할 수 없으면 nil로 표현합니다. 레이스 식별과 중복 판단에 사용합니다. |
 | `season` | 세션의 시즌. 확인할 수 없으면 nil로 표현합니다. 요청 시즌과의 일치는 UseCase가 판단합니다. |
-| `kind` | 결승이면 race, 연습·예선·스프린트처럼 결승이 아님을 확인하면 other입니다. 누락되거나 판별할 수 없으면 nil이며, 알 수 없는 값을 other로 간주하지 않습니다. |
+| `kind` | 레이스 세션이면 race, 연습·예선·스프린트처럼 레이스 세션이 아님을 확인하면 other입니다. 누락되거나 판별할 수 없으면 nil이며, 알 수 없는 값을 other로 간주하지 않습니다. |
 | `isCancelled` | 세션 취소 여부. 확인할 수 없으면 nil로 표현하며 임의로 false로 채우지 않습니다. |
 | `startsAt`, `endsAt` | 세션의 시작·종료 절대 시각. 대회 주말 시작일과 구분하며, 누락·해석 불가는 nil입니다. |
 | `location` | 세션의 장소. 누락·null·빈 문자열은 nil로 정규화합니다. |
