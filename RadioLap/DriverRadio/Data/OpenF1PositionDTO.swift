@@ -12,6 +12,10 @@ nonisolated struct OpenF1PositionDTO: OpenF1DriverRecordDTO {
     let date: Date
     let position: Int
 
+    var domainValue: DriverPosition {
+        DriverPosition(recordedAt: date, position: position)
+    }
+
     private enum CodingKeys: String, CodingKey {
         case sessionKey = "session_key"
         case driverNumber = "driver_number"

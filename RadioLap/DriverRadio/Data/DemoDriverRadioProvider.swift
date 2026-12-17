@@ -26,36 +26,27 @@ nonisolated struct DemoDriverRadioProvider: DriverRadioRepository {
 
     @concurrent
     func fetchRadioRecords(sessionID: Int, driverNumber: Int) async throws -> [RadioRecord] {
-        try await records(OpenF1TeamRadioDTO.self, sessionID: sessionID, driverNumber: driverNumber, load: loadRadioRecords) { record in
-            RadioRecord(recordedAt: record.date, recordingURL: record.recordingURL)
-        }
+        try await records(OpenF1TeamRadioDTO.self, sessionID: sessionID, driverNumber: driverNumber, load: loadRadioRecords)
     }
 
     @concurrent
     func fetchLaps(sessionID: Int, driverNumber: Int) async throws -> [DriverLap] {
-        try await records(OpenF1LapDTO.self, sessionID: sessionID, driverNumber: driverNumber, load: loadLaps) { record in
-            DriverLap(number: record.lapNumber, startsAt: record.dateStart, duration: record.lapDuration)
-        }
+        try await records(OpenF1LapDTO.self, sessionID: sessionID, driverNumber: driverNumber, load: loadLaps)
     }
 
     @concurrent
     func fetchPositions(sessionID: Int, driverNumber: Int) async throws -> [DriverPosition] {
-        try await records(OpenF1PositionDTO.self, sessionID: sessionID, driverNumber: driverNumber, load: loadPositions) { record in
-            DriverPosition(recordedAt: record.date, position: record.position)
-        }
+        try await records(OpenF1PositionDTO.self, sessionID: sessionID, driverNumber: driverNumber, load: loadPositions)
     }
 
     @concurrent
     func fetchStints(sessionID: Int, driverNumber: Int) async throws -> [DriverStint] {
-        try await records(OpenF1StintDTO.self, sessionID: sessionID, driverNumber: driverNumber, load: loadStints) { record in
-            DriverStint(startLap: record.lapStart, endLap: record.lapEnd, compound: record.compound)
-        }
+        try await records(OpenF1StintDTO.self, sessionID: sessionID, driverNumber: driverNumber, load: loadStints)
     }
 
-    private func records<Record: OpenF1DriverRecordDTO, Value: Sendable>(
-        _ type: Record.Type, sessionID: Int, driverNumber: Int, load: @Sendable (Int) async throws -> Data,
-        transform: (Record) -> Value
-    ) async throws -> [Value] {
+    private func records<Record: OpenF1DriverRecordDTO>(
+        _ type: Record.Type, sessionID: Int, driverNumber: Int, load: @Sendable (Int) async throws -> Data
+    ) async throws -> [Record.DomainValue] {
         do {
             try validateSupport(sessionID: sessionID, driverNumber: driverNumber)
             let data = try await load(sessionID)
@@ -63,7 +54,7 @@ nonisolated struct DemoDriverRadioProvider: DriverRadioRepository {
             let rows = try identifiedRows(in: data)
             try validateSessionKeys(rows, sessionID: sessionID)
             let selected = rows.filter { $0.identity.driverNumber == driverNumber }
-            let result = try decodeRecords(Record.self, from: selected).map(transform)
+            let result = try decodeRecords(Record.self, from: selected).map(\.domainValue)
             try Task.checkCancellation()
             return result
         } catch {

@@ -12,11 +12,14 @@ nonisolated struct OpenF1TeamRadioDTO: OpenF1DriverRecordDTO {
     let date: Date
     let recordingURL: URL
 
+    var domainValue: RadioRecord {
+        RadioRecord(recordedAt: date, recordingURL: recordingURL)
+    }
+
     private enum CodingKeys: String, CodingKey {
         case sessionKey = "session_key"
         case driverNumber = "driver_number"
         case date
         case recordingURL = "recording_url"
     }
-
 }

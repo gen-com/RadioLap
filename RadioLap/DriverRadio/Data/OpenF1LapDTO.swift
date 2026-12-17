@@ -13,6 +13,10 @@ nonisolated struct OpenF1LapDTO: OpenF1DriverRecordDTO {
     let dateStart: Date?
     let lapDuration: TimeInterval?
 
+    var domainValue: DriverLap {
+        DriverLap(number: lapNumber, startsAt: dateStart, duration: lapDuration)
+    }
+
     private enum CodingKeys: String, CodingKey {
         case sessionKey = "session_key"
         case driverNumber = "driver_number"
@@ -20,5 +24,4 @@ nonisolated struct OpenF1LapDTO: OpenF1DriverRecordDTO {
         case dateStart = "date_start"
         case lapDuration = "lap_duration"
     }
-
 }

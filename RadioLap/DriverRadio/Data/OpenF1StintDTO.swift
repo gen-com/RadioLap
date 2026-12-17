@@ -13,6 +13,10 @@ nonisolated struct OpenF1StintDTO: OpenF1DriverRecordDTO {
     let lapEnd: Int?
     let compound: String?
 
+    var domainValue: DriverStint {
+        DriverStint(startLap: lapStart, endLap: lapEnd, compound: compound)
+    }
+
     private enum CodingKeys: String, CodingKey {
         case sessionKey = "session_key"
         case driverNumber = "driver_number"
