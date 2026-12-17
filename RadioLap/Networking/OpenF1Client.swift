@@ -30,7 +30,11 @@ nonisolated struct OpenF1Client: Sendable {
         configuration.timeoutIntervalForRequest = Self.requestTimeout
         configuration.timeoutIntervalForResource = Self.resourceTimeout
         let session = URLSession(configuration: configuration)
-        self.init { try await session.data(for: $0) }
+        let pacer = OpenF1RequestPacer()
+        self.init {
+            try await pacer.waitForTurn()
+            return try await session.data(for: $0)
+        }
     }
 
     func request(_ request: OpenF1Request) async throws -> Data {
