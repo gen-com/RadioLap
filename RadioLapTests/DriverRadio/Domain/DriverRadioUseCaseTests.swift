@@ -44,19 +44,6 @@ final class DriverRadioUseCaseTests {
         throws: { ($0 is CancellationError) == cancellation }
     }
 
-    @Test("라디오 조회 전에 취소되면 공급자를 호출하지 않는다")
-    func cancelsRadioRecordsBeforeFetch() async {
-        // Arrange: 기본 대역은 호출되면 실패를 기록한다.
-        let useCase: any DriverRadioUseCase = DriverRadioInteractor(repository: DriverRadioRepositoryStub())
-        let task = Task {
-            withUnsafeCurrentTask { $0?.cancel() }
-            return try await useCase.fetchRadioRecords(sessionID: 11388, driverNumber: 3)
-        }
-
-        // Act / Assert
-        await #expect(throws: CancellationError.self) { try await task.value }
-    }
-
     @Test("라디오 조회 중 호출자 취소가 전달되며 늦은 성공·실패보다 취소를 우선한다", arguments: [false, true])
     func cancelsRadioRecordsDuringFetch(_ fail: Bool) async throws {
         // Arrange: 시간 지연 대신 조회 진입과 반환을 직접 제어한다.
@@ -126,19 +113,6 @@ final class DriverRadioUseCaseTests {
         // Act / Assert
         await #expect { try await useCase.fetchLaps(sessionID: 11388, driverNumber: 3) }
         throws: { ($0 is CancellationError) == cancellation }
-    }
-
-    @Test("랩 조회 전에 취소되면 공급자를 호출하지 않는다")
-    func cancelsLapsBeforeFetch() async {
-        // Arrange: 기본 대역은 호출되면 실패를 기록한다.
-        let useCase: any DriverRadioUseCase = DriverRadioInteractor(repository: DriverRadioRepositoryStub())
-        let task = Task {
-            withUnsafeCurrentTask { $0?.cancel() }
-            return try await useCase.fetchLaps(sessionID: 11388, driverNumber: 3)
-        }
-
-        // Act / Assert
-        await #expect(throws: CancellationError.self) { try await task.value }
     }
 
     @Test("랩 조회 중 호출자 취소가 전달되며 늦은 성공·실패보다 취소를 우선한다", arguments: [false, true])
@@ -212,19 +186,6 @@ final class DriverRadioUseCaseTests {
         throws: { ($0 is CancellationError) == cancellation }
     }
 
-    @Test("순위 조회 전에 취소되면 공급자를 호출하지 않는다")
-    func cancelsPositionsBeforeFetch() async {
-        // Arrange: 기본 대역은 호출되면 실패를 기록한다.
-        let useCase: any DriverRadioUseCase = DriverRadioInteractor(repository: DriverRadioRepositoryStub())
-        let task = Task {
-            withUnsafeCurrentTask { $0?.cancel() }
-            return try await useCase.fetchPositions(sessionID: 11388, driverNumber: 3)
-        }
-
-        // Act / Assert
-        await #expect(throws: CancellationError.self) { try await task.value }
-    }
-
     @Test("순위 조회 중 호출자 취소가 전달되며 늦은 성공·실패보다 취소를 우선한다", arguments: [false, true])
     func cancelsPositionsDuringFetch(_ fail: Bool) async throws {
         // Arrange: 시간 지연 대신 조회 진입과 반환을 직접 제어한다.
@@ -294,19 +255,6 @@ final class DriverRadioUseCaseTests {
         // Act / Assert
         await #expect { try await useCase.fetchStints(sessionID: 11388, driverNumber: 3) }
         throws: { ($0 is CancellationError) == cancellation }
-    }
-
-    @Test("스틴트 조회 전에 취소되면 공급자를 호출하지 않는다")
-    func cancelsStintsBeforeFetch() async {
-        // Arrange: 기본 대역은 호출되면 실패를 기록한다.
-        let useCase: any DriverRadioUseCase = DriverRadioInteractor(repository: DriverRadioRepositoryStub())
-        let task = Task {
-            withUnsafeCurrentTask { $0?.cancel() }
-            return try await useCase.fetchStints(sessionID: 11388, driverNumber: 3)
-        }
-
-        // Act / Assert
-        await #expect(throws: CancellationError.self) { try await task.value }
     }
 
     @Test("스틴트 조회 중 호출자 취소가 전달되며 늦은 성공·실패보다 취소를 우선한다", arguments: [false, true])

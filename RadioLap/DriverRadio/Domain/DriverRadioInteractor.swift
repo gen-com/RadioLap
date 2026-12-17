@@ -53,7 +53,6 @@ nonisolated struct DriverRadioInteractor: DriverRadioUseCase {
     private func query<Value: Sendable>(load: () async throws -> [Value],
                                        normalize: ([Value]) throws -> [Value]) async throws -> [Value] {
         do {
-            try Task.checkCancellation()
             let records = try await load()
             try Task.checkCancellation()
             let result = try normalize(records)

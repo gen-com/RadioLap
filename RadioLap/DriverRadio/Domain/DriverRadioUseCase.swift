@@ -7,7 +7,7 @@ import Foundation
 
 /// 네 자료를 독립적으로 조회·정리하고 라디오 기록 시각에 상황을 연결한다.
 /// 조회는 세션·드라이버 식별자를 그대로 전달하며 실패를 빈 성공으로 바꾸지 않는다.
-/// 조회 전·Repository 반환 후·정리 결과 반환 전에 취소를 확인하고,
+/// Repository 반환 후·정리 결과 반환 전에 취소를 확인하고,
 /// 일반 오류 전달 직전 관찰한 취소도 CancellationError로 전달한다.
 nonisolated protocol DriverRadioUseCase: Sendable {
     /// 기록 시각·URL 문자열이 같은 중복을 합치고 시각순·동시각 URL 문자열순으로 반환한다.
