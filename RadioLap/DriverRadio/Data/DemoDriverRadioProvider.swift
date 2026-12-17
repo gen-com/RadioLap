@@ -24,16 +24,6 @@ nonisolated struct DemoDriverRadioProvider: DriverRadioRepository {
         self.loadStints = loadStints
     }
 
-    /// 저장된 세션 전체 원본을 사용한다. 초기화 시 파일을 읽지 않는다.
-    init(bundle: Bundle) {
-        self.init(
-            supportedDriversBySession: [11388: [1, 3, 5, 6, 10, 11, 12, 14, 16, 18, 23, 27, 30, 31, 41, 43, 44, 55, 63, 77, 81, 87]],
-            loadRadioRecords: { try Self.read("team_radio-\($0)", bundle: bundle) },
-            loadLaps: { try Self.read("laps-\($0)", bundle: bundle) },
-            loadPositions: { try Self.read("position-\($0)", bundle: bundle) },
-            loadStints: { try Self.read("stints-\($0)", bundle: bundle) })
-    }
-
     @concurrent
     func fetchRadioRecords(sessionID: Int, driverNumber: Int) async throws -> [RadioRecord] {
         try await records(OpenF1TeamRadioDTO.self, sessionID: sessionID, driverNumber: driverNumber, load: loadRadioRecords) { record in
@@ -132,10 +122,5 @@ nonisolated struct DemoDriverRadioProvider: DriverRadioRepository {
             case sessionKey = "session_key"
             case driverNumber = "driver_number"
         }
-    }
-
-    private static func read(_ name: String, bundle: Bundle) throws -> Data {
-        guard let url = bundle.url(forResource: name, withExtension: "json") else { throw CocoaError(.fileNoSuchFile) }
-        return try Data(contentsOf: url)
     }
 }

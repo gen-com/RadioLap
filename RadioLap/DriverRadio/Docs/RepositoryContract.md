@@ -94,17 +94,6 @@ API가 올바른 필드 값을 제공한다는 전제로 DTO의 자동 Decodable
 
 데모 모드는 JSON 파일을 사용합니다. 실제 API 모드와 데모 공급의 경계를 구분합니다.
 
-지원 세션은 11388이며 지원 드라이버 번호는 1, 3, 5, 6, 10, 11, 12, 14, 16, 18, 23, 27, 30, 31, 41, 43, 44, 55, 63, 77, 81, 87입니다. 이 목록은 데모 공급 설정이며 제품의 드라이버 선택 제한이나 식별자 허용 범위가 아닙니다. 지원 여부를 라디오 기록 존재로 판단하지 않습니다.
-
-세션 전체 원본 응답을 다음 파일에 보관합니다. 내용은 재직렬화하거나 수정하지 않으며 드라이버별로 파일을 복제하지 않습니다.
-
-| 파일 | 원본 요청 |
-| --- | --- |
-| [team_radio-11388.json](../Data/Fixtures/team_radio-11388.json) | [team_radio?session_key=11388](https://api.openf1.org/v1/team_radio?session_key=11388) |
-| [laps-11388.json](../Data/Fixtures/laps-11388.json) | [laps?session_key=11388](https://api.openf1.org/v1/laps?session_key=11388) |
-| [position-11388.json](../Data/Fixtures/position-11388.json) | [position?session_key=11388](https://api.openf1.org/v1/position?session_key=11388) |
-| [stints-11388.json](../Data/Fixtures/stints-11388.json) | [stints?session_key=11388](https://api.openf1.org/v1/stints?session_key=11388) |
-
 파일은 한 세션의 여러 드라이버를 포함하는 공급 자료입니다. 데모 공급과 응답 해석의 검증 경계는 다음과 같습니다.
 
 1. 파일 전체의 JSON 배열·객체 구조, 각 레코드의 session_key·driver_number 해석 가능 여부와 요청 세션 일치를 확인합니다. 문제가 있으면 해당 조회 전체를 실패시킵니다.
