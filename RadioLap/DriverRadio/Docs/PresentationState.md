@@ -92,6 +92,5 @@ nonisolated enum RadioDataKind: Sendable {
 
 View는 상태를 표시하고 화면의 진입·이탈과 앱 비활성화를 ViewModel에 알립니다. 표시와 호출 시점의 기준은 [완료기준의 화면 항목](CompletionCriteria.md#5-화면)을 따릅니다.
 
-- 상황의 연결 근거는 `RadioContext`로 확인할 수 있는 만큼만 보여줍니다. 표시를 위해 `RadioContext`를 확장하지 않습니다.
 - ViewModel은 화면이 처음 나타날 때 Component에서 한 번 받아 유지합니다. 화면이 다시 그려질 때마다 받으면 재생 객체도 새로 생겨 듣던 교신이 끊깁니다.
 - 기록 시각은 기기 시간대를 적용해 표시만 합니다. 원본 절대 시각과 상황 연결은 바꾸지 않습니다.
