@@ -5,7 +5,6 @@
 
 import SwiftUI
 
-/// 진입 정보와 화면 수명을 유지하고 조회·선택·재생·복귀 이벤트를 연결한다.
 struct DriverRadioView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.timeZone) private var timeZone
@@ -50,7 +49,6 @@ struct DriverRadioView: View {
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("driverRadio.\(race.sessionID).\(driver.driverNumber)")
         .task {
-            // SwiftUI가 View 값을 다시 만들 때 전용 재생 객체까지 재생성하지 않는다.
             if viewModel == nil { viewModel = component.viewModel(race: race, driver: driver) }
             viewModel?.load()
         }
@@ -62,7 +60,6 @@ struct DriverRadioView: View {
     }
 }
 
-/// 교신 조회 상태에 맞춰 진행·실패·빈 결과·교신 목록을 표시하고 재시도·선택·재생 이벤트를 연결한다.
 private struct RadioListView: View {
     let viewModel: any DriverRadioPresentation
 
@@ -109,7 +106,6 @@ private struct DriverRadioHeaderView: View {
     }
 }
 
-/// 성공 자료의 빈 배열은 연결 결과에서 다루고, 조회 상태만 별도로 알린다.
 private struct RadioDataStatusView<Value: Equatable & Sendable>: View {
     let title: String
     let state: RadioLoadState<Value>

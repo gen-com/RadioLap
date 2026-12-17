@@ -139,7 +139,6 @@ final class DriverRadioViewModel: DriverRadioPresentation {
                 result = .failure(error)
             }
 
-            // 취소된 작업은 현재 상태뿐 아니라 다음 요청의 작업 참조도 변경하지 않는다.
             guard !Task.isCancelled, let self else { return }
             self[keyPath: state] = self.loadState(for: result, kind: kind)
             self.tasks[kind] = nil
