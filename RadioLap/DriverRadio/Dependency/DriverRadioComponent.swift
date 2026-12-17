@@ -22,7 +22,8 @@ final class DriverRadioComponent {
     func viewModel(race: Race, driver: RaceDriver) -> DriverRadioViewModel {
         let repository = OpenF1DriverRadioProvider(client: dependency.openF1Client)
         return DriverRadioViewModel(
-            race: race, driver: driver,
+            race: race,
+            driver: driver,
             useCase: DriverRadioInteractor(repository: repository),
             playback: RadioPlayer(transport: AVPlayerRadioAudioTransport())
         )

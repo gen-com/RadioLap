@@ -43,8 +43,11 @@ nonisolated struct DriverRadioInteractor: DriverRadioUseCase {
     func resolveContext(recordedAt: Date, laps: [DriverLap]?, positions: [DriverPosition]?,
                         stints: [DriverStint]?) -> RadioContext {
         let lap = resolveLap(at: recordedAt, laps: laps)
-        return RadioContext(lap: lap, position: resolvePosition(at: recordedAt, positions: positions),
-                            tyre: resolveTyre(lap: lap, stints: stints))
+        return RadioContext(
+            lap: lap,
+            position: resolvePosition(at: recordedAt, positions: positions),
+            tyre: resolveTyre(lap: lap, stints: stints)
+        )
     }
 
     private func query<Value: Sendable>(load: () async throws -> [Value],
@@ -97,8 +100,11 @@ nonisolated struct DriverRadioInteractor: DriverRadioUseCase {
     /// 컴파운드의 앞뒤 공백을 지운다. 지운 뒤 비어 있으면 정보 없음으로 둔다.
     private func normalizeCompound(_ stint: DriverStint) -> DriverStint {
         let compound = stint.compound?.trimmingCharacters(in: .whitespacesAndNewlines)
-        return DriverStint(startLap: stint.startLap, endLap: stint.endLap,
-                           compound: compound?.isEmpty == true ? nil : compound)
+        return DriverStint(
+            startLap: stint.startLap,
+            endLap: stint.endLap,
+            compound: compound?.isEmpty == true ? nil : compound
+        )
     }
 
     /// 값이 모두 같은 스틴트를 하나만 남기고 처음 나온 순서를 유지한다.

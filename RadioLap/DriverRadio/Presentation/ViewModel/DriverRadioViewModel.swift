@@ -71,8 +71,12 @@ final class DriverRadioViewModel: DriverRadioPresentation {
 
     func context(for id: RadioRecordID) -> RadioContext? {
         guard let record = records.first(where: { $0.id == id }) else { return nil }
-        return useCase.resolveContext(recordedAt: record.recordedAt, laps: loaded(lapsState),
-                                      positions: loaded(positionsState), stints: loaded(stintsState))
+        return useCase.resolveContext(
+            recordedAt: record.recordedAt,
+            laps: loaded(lapsState),
+            positions: loaded(positionsState),
+            stints: loaded(stintsState)
+        )
     }
 
     private var records: [RadioRecord] { loaded(radioState) ?? [] }
