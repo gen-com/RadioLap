@@ -48,7 +48,7 @@ struct RadioCardView<Content: View>: View {
         case .current(let number, _, _): "\(number)랩"
         case .lastCompleted(let number, _): "마지막 확인 · \(number)랩"
         case .conflicting: "랩 정보를 확정할 수 없음"
-        case .notLoaded: "랩 정보 미준비"
+        case .notLoaded: "랩 자료 미준비"
         case .unavailable, nil: "연결할 랩 정보 없음"
         }
     }
