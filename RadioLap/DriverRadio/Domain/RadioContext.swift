@@ -15,7 +15,8 @@ nonisolated struct RadioContext: Equatable, Sendable {
     let tyre: TyreContext
 }
 
-/// 시작 이상·종료 미만 구간으로 연결하며 현재 구간이 없을 때 마지막 완료 랩을 제공한다.
+/// 기록 시각에 연결한 랩, 또는 연결하지 못한 사유.
+/// `lastCompleted`는 기록 시각을 포함하는 랩이 없을 때의 가장 최근에 끝난 랩이다.
 nonisolated enum LapContext: Equatable, Sendable {
     case current(number: Int)
     case lastCompleted(number: Int, endsAt: Date)
@@ -24,15 +25,15 @@ nonisolated enum LapContext: Equatable, Sendable {
     case notLoaded
 }
 
-/// 최신 순위의 근거 시각을 보존한다. 오래됐다는 이유로 임의 제외하지 않는다.
+/// 기록 시각에 연결한 순위와 그 순위가 기록된 시각, 또는 연결하지 못한 사유.
 nonisolated enum PositionContext: Equatable, Sendable {
     case recorded(position: Int, recordedAt: Date)
     case unavailable
     case notLoaded
 }
 
-/// 랩 연결 불가 → 스틴트 미준비 → 충돌 → 불완전 → 정보 없음 순으로 사유를 결정한다.
-/// unavailable은 성공 자료에 적용 범위가 없음을 뜻하며 미준비와 구분한다.
+/// 기준 랩에 연결한 타이어, 또는 연결하지 못한 사유.
+/// `lapUnavailable`은 기준 랩을 정하지 못한 경우이고, `unavailable`은 기준 랩의 스틴트가 없는 경우이다.
 nonisolated enum TyreContext: Equatable, Sendable {
     case current(compound: String)
     case lastCompleted(compound: String)

@@ -5,33 +5,60 @@
 
 import Foundation
 
-/// 네 자료를 독립적으로 조회·정리하고 라디오 기록 시각에 상황을 연결한다.
-/// 조회는 세션·드라이버 식별자를 그대로 전달하며 실패를 빈 성공으로 바꾸지 않는다.
-/// Repository 반환 후·정리 결과 반환 전에 취소를 확인하고,
-/// 일반 오류 전달 직전 관찰한 취소도 CancellationError로 전달한다.
+/// 한 드라이버의 라디오·랩·순위·스틴트 자료를 정리하고, 교신 무렵의 상황을 연결하는 계약.
 nonisolated protocol DriverRadioUseCase: Sendable {
-    /// 기록 시각·URL 문자열이 같은 중복을 합치고 시각순·동시각 URL 문자열순으로 반환한다.
+    /// 공개된 라디오 교신을 조회한다.
+    ///
+    /// - Parameters:
+    ///   - sessionID: 선택한 레이스의 세션 식별자.
+    ///   - driverNumber: 선택한 드라이버의 번호.
+    /// - Returns: 중복되지 않는 교신. 기록 시각순이며, 시각이 같으면 URL 문자열순이다.
+    ///   공개된 교신이 없으면 빈 배열이다.
+    /// - Throws: Repository의 오류를 그대로 전달한다. 취소는 `CancellationError`로 전달한다.
     func fetchRadioRecords(sessionID: Int, driverNumber: Int) async throws -> [RadioRecord]
 
-    /// 같은 번호의 동일 자료를 합친다. 시작 시각·소요 시간의 충돌은 조회 전체 실패다.
-    /// 불완전한 값은 보존하며 반환 순서는 보장하지 않는다.
+    /// 드라이버의 랩 기록을 조회한다.
+    ///
+    /// - Parameters:
+    ///   - sessionID: 선택한 레이스의 세션 식별자.
+    ///   - driverNumber: 선택한 드라이버의 번호.
+    /// - Returns: 랩 번호가 중복되지 않는 기록. 시간이 불완전한 랩도 포함하며 순서는 보장하지 않는다.
+    ///   기록이 없으면 빈 배열이다.
+    /// - Throws: 같은 랩 번호의 값이 충돌하면 오류를 던진다.
+    ///   Repository의 오류는 그대로 전달하고, 취소는 `CancellationError`로 전달한다.
     func fetchLaps(sessionID: Int, driverNumber: Int) async throws -> [DriverLap]
 
-    /// 같은 시각·순위 중복을 합친다. 같은 시각의 다른 순위는 조회 전체 실패다.
-    /// 반환 순서는 보장하지 않는다.
+    /// 드라이버의 순위 변화 기록을 조회한다.
+    ///
+    /// - Parameters:
+    ///   - sessionID: 선택한 레이스의 세션 식별자.
+    ///   - driverNumber: 선택한 드라이버의 번호.
+    /// - Returns: 기록 시각이 중복되지 않는 순위. 순서는 보장하지 않는다. 기록이 없으면 빈 배열이다.
+    /// - Throws: 같은 시각의 순위가 충돌하면 오류를 던진다.
+    ///   Repository의 오류는 그대로 전달하고, 취소는 `CancellationError`로 전달한다.
     func fetchPositions(sessionID: Int, driverNumber: Int) async throws -> [DriverPosition]
 
-    /// 컴파운드 앞뒤 공백과 동일 중복을 정리한다. 공백뿐인 컴파운드는 nil이다.
-    /// 불완전하거나 겹치는 범위를 보존하며 반환 순서는 보장하지 않는다.
+    /// 드라이버의 스틴트 기록을 조회한다.
+    ///
+    /// - Parameters:
+    ///   - sessionID: 선택한 레이스의 세션 식별자.
+    ///   - driverNumber: 선택한 드라이버의 번호.
+    /// - Returns: 컴파운드의 공백을 정리한, 중복되지 않는 스틴트. 불완전하거나 겹치는 범위도 포함하며
+    ///   순서는 보장하지 않는다. 기록이 없으면 빈 배열이다.
+    /// - Throws: Repository의 오류를 그대로 전달한다. 취소는 `CancellationError`로 전달한다.
     func fetchStints(sessionID: Int, driverNumber: Int) async throws -> [DriverStint]
 
-    /// 이미 정리한 같은 세션·드라이버 자료로 상황을 연결한다. 추가 조회와 취소 처리는 없다.
+    /// 조회를 마친 자료만으로 라디오 기록 시각의 상황을 연결한다.
+    /// 세 자료는 같은 세션·드라이버의 것이어야 한다. `nil`은 아직 성공한 자료가 없음을,
+    /// 빈 배열은 조회했지만 기록이 없음을 뜻한다.
+    ///
     /// - Parameters:
-    ///   - recordedAt: 실제 발화 시각과 다를 수 있는 라디오 기록 절대 시각.
-    ///   - laps: 성공한 랩 자료. nil은 성공 자료 미준비, 빈 배열은 정상 정보 부재다.
-    ///   - positions: 성공한 순위 자료. nil과 빈 배열을 구분하며 랩과 독립적으로 연결한다.
-    ///   - stints: 성공한 스틴트 자료. 결정된 현재 또는 마지막 완료 랩에 연결한다.
-    /// - Returns: 입력 순서와 무관한 항목별 결과. 정보 부재·충돌은 오류 대신 결과로 표현한다.
+    ///   - recordedAt: 라디오 기록의 절대 시각. 실제 발화 시각과 다를 수 있다.
+    ///   - laps: `fetchLaps`로 얻은 랩 기록.
+    ///   - positions: `fetchPositions`로 얻은 순위 기록.
+    ///   - stints: `fetchStints`로 얻은 스틴트 기록.
+    /// - Returns: 랩·순위·타이어의 연결 결과. 입력 배열의 순서와 관계없이 같다.
+    ///   연결하지 못한 항목은 오류를 던지지 않고 그 사유를 결과에 담는다.
     func resolveContext(
         recordedAt: Date,
         laps: [DriverLap]?,

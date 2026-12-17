@@ -10,6 +10,6 @@ nonisolated struct RadioRecordID: Hashable, Sendable {
     /// 라디오 기록의 절대 시각. 실제 발화 시각을 보장하지 않는다.
     let recordedAt: Date
 
-    /// 검증한 오디오 URL의 문자열 표현. 경로·쿼리를 임의 정규화하지 않는다.
+    /// 오디오 URL의 문자열 표현. 경로·쿼리를 정규화하지 않는다.
     let recordingURLString: String
 }
