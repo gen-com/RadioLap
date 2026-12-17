@@ -69,23 +69,37 @@ private struct RadioListView: View {
             ProgressView("라디오를 불러오는 중입니다")
         case .failed:
             RadioDataStatusView(title: "라디오", state: viewModel.radioState) { viewModel.retry(.radio) }
+        case .loaded(let records) where records.isEmpty:
+            Text("공개된 라디오 기록이 없습니다")
+                .foregroundStyle(.secondary).padding(.vertical, 24)
         case .loaded(let records):
-            if records.isEmpty {
-                Text("공개된 라디오 기록이 없습니다")
-                    .foregroundStyle(.secondary).padding(.vertical, 24)
-            } else {
-                ForEach(records) { record in
-                    let context = viewModel.context(for: record.id)
-                    RadioCardView(record: record, lap: context?.lap,
-                                  expanded: viewModel.selectedRadioID == record.id,
-                                  onSelect: { viewModel.selectRadio(record.id) }) {
-                        RadioPlaybackView(state: viewModel.playbackState, position: viewModel.playbackPosition,
-                                          duration: viewModel.playbackDuration, onPlay: { viewModel.play() },
-                                          onPause: { viewModel.pause() })
-                        if let context {
-                            RadioContextView(context: context, recordedAt: record.recordedAt)
-                        }
-                    }
+            RadioCardsView(records: records, viewModel: viewModel)
+        }
+    }
+}
+
+private struct RadioCardsView: View {
+    let records: [RadioRecord]
+    let viewModel: any DriverRadioPresentation
+
+    var body: some View {
+        ForEach(records) { record in
+            let context = viewModel.context(for: record.id)
+            RadioCardView(
+                record: record,
+                lap: context?.lap,
+                expanded: viewModel.selectedRadioID == record.id,
+                onSelect: { viewModel.selectRadio(record.id) }
+            ) {
+                RadioPlaybackView(
+                    state: viewModel.playbackState,
+                    position: viewModel.playbackPosition,
+                    duration: viewModel.playbackDuration,
+                    onPlay: { viewModel.play() },
+                    onPause: { viewModel.pause() }
+                )
+                if let context {
+                    RadioContextView(context: context, recordedAt: record.recordedAt)
                 }
             }
         }
