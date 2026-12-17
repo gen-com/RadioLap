@@ -54,8 +54,6 @@ final class RadioPlayer: RadioPlayback {
         transport.pause()
     }
 
-    func deactivate() { pause() }
-
     func stop() {
         preparationID = nil
         wantsPlayback = false

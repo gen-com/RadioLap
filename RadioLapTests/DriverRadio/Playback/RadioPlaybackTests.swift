@@ -187,7 +187,6 @@ final class RadioPlaybackTests {
         // Act
         switch interruption {
         case .pause: playback.pause()
-        case .deactivate: playback.deactivate()
         case .external: try transport.send(.interrupted)
         }
 
@@ -337,5 +336,5 @@ private extension RadioPlaybackTests {
 
 extension RadioPlaybackTests {
     enum Phase: CaseIterable, Sendable { case preparing, playing, waiting }
-    enum Interruption: CaseIterable, Sendable { case pause, deactivate, external }
+    enum Interruption: CaseIterable, Sendable { case pause, external }
 }

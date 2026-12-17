@@ -15,7 +15,6 @@ final class RadioPlaybackSpy: RadioPlayback {
         case resume
         case pause
         case stop
-        case deactivate
     }
 
     var state: RadioPlaybackState = .idle
@@ -27,5 +26,4 @@ final class RadioPlaybackSpy: RadioPlayback {
     func resume() { commands.append(.resume) }
     func pause() { commands.append(.pause) }
     func stop() { commands.append(.stop) }
-    func deactivate() { commands.append(.deactivate) }
 }

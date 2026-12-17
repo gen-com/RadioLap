@@ -370,9 +370,9 @@ final class DriverRadioViewModelTests {
         }
     }
 
-    @Test("일시정지와 비활성화는 준비·재생 중에도 재생 객체에 전달하고 선택과 자료를 유지한다",
+    @Test("일시정지는 준비·재생 중에도 재생 객체에 전달하고 선택과 자료를 유지한다",
           arguments: [RadioPlaybackState.preparing, .playing])
-    func forwardsPauseAndDeactivation(_ state: RadioPlaybackState) async throws {
+    func forwardsPause(_ state: RadioPlaybackState) async throws {
         try await withPresentation { presentation, useCase, playback in
             // Arrange
             let records = try await loadRadio(in: presentation, using: useCase)
@@ -383,12 +383,10 @@ final class DriverRadioViewModelTests {
 
             // Act
             presentation.pause()
-            playback.state = state
-            presentation.deactivate()
             playback.state = .paused
 
             // Assert: 위치 보존 정책 자체는 실제 재생 객체 테스트에서 검증한다.
-            #expect(playback.commands == previous + [.pause, .deactivate])
+            #expect(playback.commands == previous + [.pause])
             #expect(presentation.selectedRadioID == records[0].id)
             #expect(presentation.radioState == .loaded(records))
             #expect(presentation.playbackPosition == 12)

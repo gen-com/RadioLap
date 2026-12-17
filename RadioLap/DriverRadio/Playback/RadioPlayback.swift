@@ -24,8 +24,6 @@ protocol RadioPlayback: AnyObject, Observable {
     func pause()
     /// 기존 작업을 무효화하고 대기 상태로 초기화한다.
     func stop()
-    /// 앱 비활성화로 일시정지하며 자동 재개하지 않는다.
-    func deactivate()
 }
 
 /// 사용자에게 구분해 제공할 재생 상태.

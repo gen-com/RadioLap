@@ -23,7 +23,6 @@ protocol RadioPlayback: AnyObject, Observable {
     func resume()
     func pause()
     func stop()
-    func deactivate()
 }
 
 enum RadioPlaybackState: Equatable, Sendable {
@@ -40,7 +39,7 @@ enum RadioPlaybackState: Equatable, Sendable {
 
 - play(url:)은 기존 재생을 교체하고 처음부터 시작합니다.
 - resume()은 일시정지 위치에서 이어 듣습니다.
-- pause()와 deactivate()는 위치를 보존하며 준비 중 자동 재생도 막습니다.
+- pause()는 위치를 보존하며 준비 중 자동 재생도 막습니다.
 - stop()은 기존 작업을 무효화하고 대기 상태로 초기화합니다.
 
 ViewModel에는 이 계약만 주입하고 구체 오디오 구현은 Component에서 조립합니다.
@@ -111,7 +110,7 @@ enum RadioAudioEvent: Sendable {
 
 이벤트는 준비 완료 또는 대기 해소(ready), 데이터 대기(waiting), 실제 재생 시작(playing)을 구분합니다. ready 자체는 재생 명령이 아닙니다. RadioPlayback 구현이 현재 작업과 재생 의도를 확인해 필요할 때만 play()를 요청하며, 상태를 playing으로 확정하는 근거는 playing 이벤트입니다. waiting은 위치를 지우지 않으며 기존 계약의 preparing으로 표현합니다.
 
-progress의 두 값은 해당 이벤트 시점에 확인된 초 단위 위치·길이입니다. 각각 nil이면 그 정보를 알 수 없다는 뜻이며, 변경되지 않은 필드를 생략하는 부분 갱신 표시가 아닙니다. ended와 failed는 현재 작업의 종료·실패를 알립니다. interrupted는 일시정지가 필요한 외부 중단을 알리며, 원인별 별도 재생 정책은 추가하지 않습니다. 앱 비활성화는 기존대로 RadioPlayback.deactivate()에 전달합니다.
+progress의 두 값은 해당 이벤트 시점에 확인된 초 단위 위치·길이입니다. 각각 nil이면 그 정보를 알 수 없다는 뜻이며, 변경되지 않은 필드를 생략하는 부분 갱신 표시가 아닙니다. ended와 failed는 현재 작업의 종료·실패를 알립니다. interrupted는 일시정지가 필요한 외부 중단을 알리며, 원인별 별도 재생 정책은 추가하지 않습니다. 앱 비활성화는 RadioPlayback.pause()로 전달합니다.
 
 ### 작업 구분과 중단 책임
 

@@ -54,7 +54,6 @@ protocol DriverRadioPresentation: AnyObject, Observable {
     func selectRadio(_ id: RadioRecordID)
     func play()
     func pause()
-    func deactivate()
     func leave()
     func context(for id: RadioRecordID) -> RadioContext?
 }
@@ -68,8 +67,7 @@ RadioLoadState는 라디오 Presentation 안에서만 사용하며 앱 전체 �
 | retry(_:) | 지정한 자료가 실패 상태일 때만 다시 요청 |
 | selectRadio(_:) | 같은 교신은 접고 다른 교신은 선택. 목록에 없는 식별자는 무시 |
 | play() | 선택한 교신 재생. 일시정지는 이어 듣고 실패·종료는 처음부터 시작. 선택 없음·준비 중·재생 중에는 중복 요청하지 않음 |
-| pause() | 위치를 보존하며 일시정지 |
-| deactivate() | 앱 비활성화를 전달해 준비 중 자동 재생도 차단 |
+| pause() | 위치를 보존하며 일시정지. 앱 비활성화에도 사용하며 준비 중 자동 재생도 차단 |
 | leave() | 조회 취소·무효화와 재생 중지·초기화. 조회 중이던 자료는 idle로 전환하며 이후 load()로 다시 조회할 수 있음 |
 
 이 동작들의 결과는 공개 상태로 제공합니다.

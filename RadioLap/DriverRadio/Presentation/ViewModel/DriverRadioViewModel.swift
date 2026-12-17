@@ -63,10 +63,6 @@ final class DriverRadioViewModel: DriverRadioPresentation {
         playback.pause()
     }
 
-    func deactivate() {
-        playback.deactivate()
-    }
-
     func leave() {
         cancelRequests()
         selectedRadioID = nil

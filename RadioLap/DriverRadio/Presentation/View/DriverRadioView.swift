@@ -57,7 +57,7 @@ struct DriverRadioView: View {
         .onDisappear { viewModel?.leave() }
         .onChange(of: scenePhase) { _, phase in
             guard phase != .active else { return }
-            viewModel?.deactivate()
+            viewModel?.pause()
         }
     }
 }
