@@ -32,7 +32,7 @@ final class DriverRadioContextTests {
         let useCase = useCase()
         let laps = [lap(14, start: 0, duration: 90)]
         let expected: LapContext = seconds < 0 ? .unavailable
-            : seconds < 90 ? .current(number: 14, startsAt: time(0), endsAt: time(90))
+            : seconds < 90 ? .current(number: 14)
             : .lastCompleted(number: 14, endsAt: time(90))
 
         // Act
@@ -53,7 +53,7 @@ final class DriverRadioContextTests {
             laps: reversed ? Array(laps.reversed()) : laps, positions: [], stints: [])
 
         // Assert
-        #expect(actual.lap == .current(number: 15, startsAt: time(90), endsAt: time(170)))
+        #expect(actual.lap == .current(number: 15))
     }
 
     @Test("랩 공백과 모든 구간 이후에는 가장 최근 종료 랩과 근거 시각을 제공한다",

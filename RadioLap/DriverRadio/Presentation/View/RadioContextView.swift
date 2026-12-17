@@ -34,7 +34,7 @@ struct RadioContextView: View {
 
     private var lapSummary: String {
         switch context.lap {
-        case .current(let number, _, _): "\(number)랩"
+        case .current(let number): "\(number)랩"
         case .lastCompleted(let number, let end):
             "마지막 확인 · \(number)랩\n종료 후 \(Duration.seconds(recordedAt.timeIntervalSince(end)).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .abbreviated))) 경과"
         case .unavailable: "연결할 정보 없음"

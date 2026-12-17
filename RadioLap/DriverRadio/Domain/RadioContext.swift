@@ -7,7 +7,7 @@ import Foundation
 
 /// 라디오 기록 시각 주변의 상황. 실제 발화 순간의 확정된 상황을 뜻하지 않는다.
 nonisolated struct RadioContext: Equatable, Sendable {
-    /// 현재 구간 또는 마지막 완료 랩과 그 근거 절대 시각.
+    /// 기록 시각에 연결한 현재 랩 또는 마지막 완료 랩.
     let lap: LapContext
     /// 기록 시각 이전 또는 같은 시각의 최신 순위. 랩과 독립적이다.
     let position: PositionContext
@@ -17,7 +17,7 @@ nonisolated struct RadioContext: Equatable, Sendable {
 
 /// 시작 이상·종료 미만 구간으로 연결하며 현재 구간이 없을 때 마지막 완료 랩을 제공한다.
 nonisolated enum LapContext: Equatable, Sendable {
-    case current(number: Int, startsAt: Date, endsAt: Date)
+    case current(number: Int)
     case lastCompleted(number: Int, endsAt: Date)
     case unavailable
     case conflicting

@@ -150,7 +150,7 @@ nonisolated struct DriverRadioInteractor: DriverRadioUseCase {
         let current = intervals.filter { $0.start <= date && date < $0.end }
         guard let lap = current.first else { return nil }
         guard current.count == 1 else { return .conflicting }
-        return .current(number: lap.number, startsAt: lap.start, endsAt: lap.end)
+        return .current(number: lap.number)
     }
 
     /// 기록 시각 이전 또는 같은 시각에 끝난 가장 최근 랩. 종료 시각이 같은 랩이 여럿이면 충돌이고 없으면 nil이다.
@@ -166,7 +166,7 @@ nonisolated struct DriverRadioInteractor: DriverRadioUseCase {
         let number: Int
         let isCurrent: Bool
         switch lap {
-        case .current(let value, _, _): number = value; isCurrent = true
+        case .current(let value): number = value; isCurrent = true
         case .lastCompleted(let value, _): number = value; isCurrent = false
         case .notLoaded, .unavailable, .conflicting: return .lapUnavailable
         }

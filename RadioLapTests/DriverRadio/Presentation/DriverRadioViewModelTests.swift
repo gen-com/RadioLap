@@ -479,9 +479,11 @@ final class DriverRadioViewModelTests {
             #expect(laps == inputLaps)
             #expect(positions == nil)
             #expect(stints == nil || stints == [])
-            return RadioContext(lap: .current(number: 14, startsAt: Date(timeIntervalSince1970: 500),
-                                             endsAt: Date(timeIntervalSince1970: 590)),
-                                position: .notLoaded, tyre: stints == nil ? .stintsNotLoaded : .unavailable)
+            return RadioContext(
+                lap: .current(number: 14),
+                position: .notLoaded,
+                tyre: stints == nil ? .stintsNotLoaded : .unavailable
+            )
         }
         try await withPresentation(useCase: useCase) { presentation, useCase, playback in
             _ = try await loadRadio(in: presentation, using: useCase)
@@ -501,8 +503,7 @@ final class DriverRadioViewModelTests {
             let after = presentation.context(for: records[0].id)
 
             // Assert
-            let expectedLap = LapContext.current(number: 14, startsAt: Date(timeIntervalSince1970: 500),
-                                                 endsAt: Date(timeIntervalSince1970: 590))
+            let expectedLap = LapContext.current(number: 14)
             #expect(before == RadioContext(lap: expectedLap, position: .notLoaded, tyre: .stintsNotLoaded))
             #expect(during == before)
             #expect(after == RadioContext(lap: expectedLap, position: .notLoaded, tyre: .unavailable))

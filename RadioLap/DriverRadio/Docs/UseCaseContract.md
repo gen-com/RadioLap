@@ -94,7 +94,7 @@ struct RadioContext: Equatable, Sendable {
 
 ```swift
 enum LapContext: Equatable, Sendable {
-    case current(number: Int, startsAt: Date, endsAt: Date)
+    case current(number: Int)
     case lastCompleted(number: Int, endsAt: Date)
     case unavailable
     case conflicting
@@ -122,7 +122,7 @@ unavailable은 성공 자료로 연결할 정보가 없음을, notLoaded는 사�
 
 | 결과 타입 | 경우 | 함께 보존할 값 |
 | --- | --- | --- |
-| LapContext | 현재 랩 연결 | 랩 번호·시작·종료 절대 시각 |
+| LapContext | 현재 랩 연결 | 랩 번호 |
 | LapContext | 마지막 완료 랩 | 랩 번호·종료 절대 시각 |
 | LapContext | 정보 없음 / 충돌 / 자료 미준비 | — |
 | PositionContext | 순위 연결 | 순위·기록 절대 시각 |
