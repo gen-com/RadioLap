@@ -45,7 +45,6 @@ nonisolated struct OpenF1DriverRadioProvider: DriverRadioRepository {
         transform: (Record) -> Value
     ) async throws -> [Value] {
         do {
-            try Task.checkCancellation()
             let data = try await request(path, sessionID: sessionID, driverNumber: driverNumber)
             try Task.checkCancellation()
             let records = try JSONDecoder.driverRadioResponses().decode([Record].self, from: data)

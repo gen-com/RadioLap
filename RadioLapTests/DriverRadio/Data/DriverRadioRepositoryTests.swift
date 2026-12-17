@@ -415,33 +415,6 @@ final class DriverRadioRepositoryTests {
         throws: { ($0 is CancellationError) == cancelled }
     }
 
-    @Test("이미 취소된 호출은 자료를 읽지 않고 각 조회가 취소를 전달한다")
-    func rejectsCancelledCall() async throws {
-        // Arrange
-        let repository = try repository(read: { _ in
-            Issue.record("취소된 호출에서 자료를 읽었습니다")
-            throw CocoaError(.fileReadUnknown)
-        })
-        let task = Task {
-            withUnsafeCurrentTask { $0?.cancel() }
-
-            // Act / Assert
-            await #expect(throws: CancellationError.self) {
-                try await repository.fetchRadioRecords(sessionID: 11388, driverNumber: 3)
-            }
-            await #expect(throws: CancellationError.self) {
-                try await repository.fetchLaps(sessionID: 11388, driverNumber: 3)
-            }
-            await #expect(throws: CancellationError.self) {
-                try await repository.fetchPositions(sessionID: 11388, driverNumber: 3)
-            }
-            await #expect(throws: CancellationError.self) {
-                try await repository.fetchStints(sessionID: 11388, driverNumber: 3)
-            }
-        }
-        await task.value
-    }
-
     @Test("라디오 공급 중 호출 취소가 관찰되면 성공·일반 오류보다 취소를 우선한다", arguments: [false, true])
     func cancelsRadioRecordsDuringRead(_ fail: Bool) async throws {
         // Arrange: 시간 지연에 의존하지 않고 호출 작업 안에서 취소한다.

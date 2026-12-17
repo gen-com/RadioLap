@@ -57,7 +57,6 @@ nonisolated struct DemoDriverRadioProvider: DriverRadioRepository {
         transform: (Record) -> Value
     ) async throws -> [Value] {
         do {
-            try Task.checkCancellation()
             try validateSupport(sessionID: sessionID, driverNumber: driverNumber)
             let data = try await load(sessionID)
             try Task.checkCancellation()
