@@ -7,6 +7,7 @@ import SwiftUI
 
 @main
 struct RadioLapApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var timeZone = TimeZone.current
 
     private let component = AppComponent()

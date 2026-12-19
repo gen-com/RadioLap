@@ -6,6 +6,10 @@
 	objectVersion = 110;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		4BA7444F30D675E700A588EC /* RadioLapBrownfieldArtifacts-debug in Frameworks */ = {isa = PBXBuildFile; productRef = 4BA7444E30D675E700A588EC /* RadioLapBrownfieldArtifacts-debug */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		4BEEBFB2307F38D500E0AA3A /* RadioLap.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RadioLap.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D14D0C000000000000000001 /* RadioLapTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = RadioLapTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -129,6 +133,7 @@
 		4BEEBFAF307F38D500E0AA3A /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
+				4BA7444F30D675E700A588EC /* RadioLapBrownfieldArtifacts-debug in Frameworks */,
 			);
 		};
 		D14D0C000000000000000004 /* Frameworks */ = {
@@ -174,6 +179,9 @@
 				4BEEBFB4307F38D500E0AA3A /* RadioLap */,
 			);
 			name = RadioLap;
+			packageProductDependencies = (
+				4BA7444E30D675E700A588EC /* RadioLapBrownfieldArtifacts-debug */,
+			);
 			productName = RadioLap;
 			productReference = 4BEEBFB2307F38D500E0AA3A /* RadioLap.app */;
 			productType = "com.apple.product-type.application";
@@ -223,6 +231,9 @@
 			);
 			mainGroup = 4BEEBFA9307F38D500E0AA3A;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				4BA7444D30D675E700A588EC /* XCLocalSwiftPackageReference "radiolap-rn/artifacts/debug/RadioLapBrownfieldArtifacts-debug" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 4BEEBFB3307F38D500E0AA3A /* Products */;
 			projectDirPath = "";
@@ -506,6 +517,20 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		4BA7444D30D675E700A588EC /* XCLocalSwiftPackageReference "radiolap-rn/artifacts/debug/RadioLapBrownfieldArtifacts-debug" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = "radiolap-rn/artifacts/debug/RadioLapBrownfieldArtifacts-debug";
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		4BA7444E30D675E700A588EC /* RadioLapBrownfieldArtifacts-debug */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = "RadioLapBrownfieldArtifacts-debug";
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 4BEEBFAA307F38D500E0AA3A /* Project object */;
 	validationLevel = 1;
