@@ -33,12 +33,15 @@ nonisolated struct OpenF1DriverRadioProvider: DriverRadioRepository {
     }
 
     private func records<Record: OpenF1DriverRecordDTO>(
-        _ type: Record.Type, sessionID: Int, driverNumber: Int, path: OpenF1Request.Path
+        _ type: Record.Type,
+        sessionID: Int,
+        driverNumber: Int,
+        path: OpenF1Request.Path
     ) async throws -> [Record.DomainValue] {
         do {
             let data = try await request(path, sessionID: sessionID, driverNumber: driverNumber)
             try Task.checkCancellation()
-            let records = try JSONDecoder.driverRadioResponses().decode([Record].self, from: data)
+            let records = try decodeRecords(Record.self, from: data)
             try validateRequestTarget(records, sessionID: sessionID, driverNumber: driverNumber)
             let result = records.map(\.domainValue)
             try Task.checkCancellation()
@@ -54,9 +57,18 @@ nonisolated struct OpenF1DriverRadioProvider: DriverRadioRepository {
         return try await client.request(OpenF1Request(path: path, query: query))
     }
 
+    /// 응답의 사용 필드를 DTO로 해석한다.
+    private func decodeRecords<Record: Decodable>(_ type: Record.Type, from data: Data) throws -> [Record] {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return try decoder.decode([Record].self, from: data)
+    }
+
     /// 요청한 세션·드라이버와 다른 레코드가 하나라도 있으면 실패한다.
     private func validateRequestTarget<Record: OpenF1DriverRecordDTO>(
-        _ records: [Record], sessionID: Int, driverNumber: Int
+        _ records: [Record],
+        sessionID: Int,
+        driverNumber: Int
     ) throws {
         let matches = records.allSatisfy { $0.sessionKey == sessionID && $0.driverNumber == driverNumber }
         guard matches else { throw URLError(.badServerResponse) }

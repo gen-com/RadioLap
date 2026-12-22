@@ -15,31 +15,14 @@ nonisolated struct OpenF1RaceCandidateDecoder: Sendable {
     }
 
     private func decodeResponses(
-        meetingsData: Data, sessionsData: Data
+        meetingsData: Data,
+        sessionsData: Data
     ) throws -> (meetings: [OpenF1MeetingDTO], sessions: [OpenF1SessionDTO]) {
         let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .custom { try decodeISO8601Date(from: $0) }
+        decoder.dateDecodingStrategy = .iso8601
         let meetings = try decoder.decode([OpenF1MeetingDTO].self, from: meetingsData)
         let sessions = try decoder.decode([OpenF1SessionDTO].self, from: sessionsData)
         return (meetings, sessions)
-    }
-
-    /// 시차를 포함한 ISO 8601 날짜를 소수 초가 있는 형식, 없는 형식 순서로 해석한다.
-    private func decodeISO8601Date(from decoder: any Decoder) throws -> Date {
-        let container = try decoder.singleValueContainer()
-        let text = try container.decode(String.self)
-        let formatter = ISO8601DateFormatter()
-        let formats: [ISO8601DateFormatter.Options] = [
-            [.withInternetDateTime, .withFractionalSeconds], [.withInternetDateTime]
-        ]
-        for format in formats {
-            formatter.formatOptions = format
-            if let date = formatter.date(from: text) { return date }
-        }
-        throw DecodingError.dataCorruptedError(
-            in: container,
-            debugDescription: "시차를 포함한 ISO 8601 날짜가 필요합니다."
-        )
     }
 
     /// 같은 연결 키의 대회 정보를 모두 보존한다.
@@ -53,12 +36,17 @@ nonisolated struct OpenF1RaceCandidateDecoder: Sendable {
     }
 
     private func meetingCandidate(from meeting: OpenF1MeetingDTO) -> RaceMeetingCandidate {
-        RaceMeetingCandidate(name: meeting.meetingName, season: meeting.year, isCancelled: meeting.isCancelled)
+        RaceMeetingCandidate(
+            name: meeting.meetingName,
+            season: meeting.year,
+            isCancelled: meeting.isCancelled
+        )
     }
 
     /// 대회 연결이 없거나 정보가 불완전한 세션도 후보로 보존한다.
     private func mapCandidates(
-        _ sessions: [OpenF1SessionDTO], meetingsByID: [Int: [RaceMeetingCandidate]]
+        _ sessions: [OpenF1SessionDTO],
+        meetingsByID: [Int: [RaceMeetingCandidate]]
     ) -> [RaceCandidate] {
         sessions.map { session in
             let linkedMeetings = session.meetingKey.flatMap { meetingsByID[$0] } ?? []
@@ -68,7 +56,8 @@ nonisolated struct OpenF1RaceCandidateDecoder: Sendable {
 
     /// 세션의 값을 그대로 옮기고, 종류는 도메인 값으로 바꾸며 빈 장소는 nil로 정규화한다.
     private func raceCandidate(
-        from session: OpenF1SessionDTO, linkedMeetings: [RaceMeetingCandidate]
+        from session: OpenF1SessionDTO,
+        linkedMeetings: [RaceMeetingCandidate]
     ) -> RaceCandidate {
         RaceCandidate(
             sessionID: session.sessionKey,

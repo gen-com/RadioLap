@@ -78,7 +78,7 @@ nonisolated struct DemoDriverRadioProvider: DriverRadioRepository {
     private func identifiedRows(in data: Data) throws -> [IdentifiedRow] {
         guard let rows = try JSONSerialization.jsonObject(with: data) as? [[String: Any]]
         else { throw URLError(.badServerResponse) }
-        let decoder = JSONDecoder.driverRadioResponses()
+        let decoder = JSONDecoder()
         return try rows.map { row in
             let rowData = try JSONSerialization.data(withJSONObject: row)
             return IdentifiedRow(identity: try decoder.decode(RecordIdentity.self, from: rowData), data: rowData)
@@ -94,7 +94,8 @@ nonisolated struct DemoDriverRadioProvider: DriverRadioRepository {
     private func decodeRecords<Record: Decodable>(
         _ type: Record.Type, from rows: [IdentifiedRow]
     ) throws -> [Record] {
-        let decoder = JSONDecoder.driverRadioResponses()
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
         return try rows.map { try decoder.decode(Record.self, from: $0.data) }
     }
 
