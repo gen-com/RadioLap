@@ -71,26 +71,26 @@ nonisolated enum RaceSessionKind: Equatable, Sendable {
 | `season` | 세션의 시즌. 확인할 수 없으면 nil로 표현합니다. 요청 시즌과의 일치는 UseCase가 판단합니다. |
 | `kind` | 레이스 세션이면 race, 연습·예선·스프린트처럼 레이스 세션이 아님을 확인하면 other입니다. 누락되거나 판별할 수 없으면 nil이며, 알 수 없는 값을 other로 간주하지 않습니다. |
 | `isCancelled` | 세션 취소 여부. 확인할 수 없으면 nil로 표현하며 임의로 false로 채우지 않습니다. |
-| `startsAt`, `endsAt` | 세션의 시작·종료 절대 시각. 대회 주말 시작일과 구분하며, 누락·해석 불가는 nil입니다. |
+| `startsAt`, `endsAt` | 세션의 시작·종료 절대 시각. 대회 주말 시작일과 구분하며, 누락·null은 nil입니다. |
 | `location` | 세션의 장소. 누락·null·빈 문자열은 nil로 정규화합니다. |
 | `linkedMeetings` | 해당 세션에 연결된 모든 대회 정보. 전체 대회 목록이 아니며, 연결이 없으면 빈 배열입니다. |
 
-`RaceMeetingCandidate.name`은 연결된 대회의 이름이며 누락·해석 불가는 nil입니다. 빈 문자열과 공백뿐인 이름은 그대로 보존합니다. `season`과 `isCancelled`는 대회의 시즌과 취소 여부이며, 확인할 수 없으면 nil로 표현합니다.
+`RaceMeetingCandidate.name`은 연결된 대회의 이름이며 누락·null은 nil입니다. 빈 문자열과 공백뿐인 이름은 그대로 보존합니다. `season`과 `isCancelled`는 대회의 시즌과 취소 여부이며, 확인할 수 없으면 nil로 표현합니다.
 
 변환의 세부 기준은 [완료기준의 Repository 항목](CompletionCriteria.md#1-repository)을 따르며, 다음 원칙에서 나옵니다.
 
-- Optional은 확인할 수 없는 값을 표현합니다. nil을 기본값으로 채우지 않고, 값이 없거나 잘못됐다는 이유로 후보를 버리지 않습니다. 후보의 제외 여부는 [UseCase 계약](UseCaseContract.md#선별과-정제)이 정합니다.
+- Optional은 응답에 없거나 의미를 판별할 수 없는 값을 표현합니다. nil을 기본값으로 채우지 않고, 값이 없거나 시각의 앞뒤가 맞지 않는다는 이유로 후보를 버리지 않습니다. 후보의 제외 여부는 [UseCase 계약](UseCaseContract.md#선별과-정제)이 정합니다.
 - 대회 연결은 Repository가 `meeting_key`로 끝냅니다. UseCase가 다시 연결하지 않으므로 후보 모델에 `meeting_key`를 포함하지 않습니다.
 - 후보 모델에 JSON 구조, 외부 필드명, 화면 표시 문자열을 노출하지 않습니다.
 
 ## 전체 실패와 취소
 
-값 하나의 문제와 조회 전체의 실패를 구분합니다. 값이 없거나 해석되지 않으면 그 값만 nil로 두고 후보를 유지하며, 자료를 얻지 못하거나 응답 전체를 읽을 수 없을 때만 오류로 전달합니다. 세부 기준은 [완료기준의 Repository 항목](CompletionCriteria.md#1-repository)을 따릅니다.
+값이 없는 것과 값을 해석하지 못한 것을 구분합니다. 누락·null이면 그 값만 nil로 두고 후보를 유지합니다. 값이 있는데 해석할 수 없으면 하나뿐이라도 조회 전체의 실패로 전달합니다. 응답 형식이 바뀐 것을 빈 목록으로 숨기지 않기 위해서입니다. 세부 기준은 [완료기준의 Repository 항목](CompletionCriteria.md#1-repository)을 따릅니다.
 
 | 상황 | 호출자가 받는 것 |
 | --- | --- |
 | 제공할 후보가 없음 | 빈 배열 |
-| 통신·HTTP 오류, 응답 전체의 해석 실패, 파일 읽기 실패 | 오류 |
+| 통신·HTTP 오류, 응답의 해석 실패, 파일 읽기 실패 | 오류 |
 | 호출 작업이 취소됨 | `CancellationError` |
 
 오류를 사용자에게 어떻게 안내할지는 Presentation의 책임입니다.

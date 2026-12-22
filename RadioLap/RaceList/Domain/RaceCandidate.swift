@@ -20,10 +20,10 @@ nonisolated struct RaceCandidate: Equatable, Sendable {
     /// 세션 취소 여부. 확인할 수 없으면 nil이며 비취소로 간주하지 않는다.
     let isCancelled: Bool?
 
-    /// 세션 시작 절대 시각. 누락·해석 불가는 nil이며 기기 시간대에 영향을 받지 않는다.
+    /// 세션 시작 절대 시각. 누락·null은 nil이며 기기 시간대에 영향을 받지 않는다.
     let startsAt: Date?
 
-    /// 세션 종료 절대 시각. 누락·해석 불가는 nil이다.
+    /// 세션 종료 절대 시각. 누락·null은 nil이다.
     /// 시작 시각보다 이르거나 같아도 원래 값을 보존한다.
     let endsAt: Date?
 

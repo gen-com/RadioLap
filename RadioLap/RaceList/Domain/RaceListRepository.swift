@@ -13,7 +13,7 @@ nonisolated protocol RaceListRepository: Sendable {
     ///
     /// - Parameter year: 자료를 요청할 시즌 연도.
     /// - Returns: 순서를 보장하지 않는 후보 배열. 제공할 후보가 없으면 빈 배열이다.
-    /// - Throws: 조회나 응답 전체의 해석에 실패하면 오류를 던지며, 빈 배열로 바꾸지 않는다.
+    /// - Throws: 조회에 실패하거나 응답에 해석할 수 없는 값이 하나라도 있으면 오류를 던지며, 빈 배열로 바꾸지 않는다.
     ///   취소는 `CancellationError`로 전달한다.
     func fetchRaceCandidates(year: Int) async throws -> [RaceCandidate]
 }
