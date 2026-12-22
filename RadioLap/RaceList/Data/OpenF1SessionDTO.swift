@@ -5,7 +5,7 @@
 
 import Foundation
 
-/// OpenF1 후보 자료. 개별 필드의 누락·해석 불가는 nil로 보존한다.
+/// OpenF1 세션 자료. 사용 필드의 누락·null은 nil로 보존하고, 타입 오류는 디코딩 실패로 전달한다.
 nonisolated struct OpenF1SessionDTO: Decodable, Equatable, Sendable {
     let sessionKey: Int?
     let meetingKey: Int?
@@ -25,17 +25,5 @@ nonisolated struct OpenF1SessionDTO: Decodable, Equatable, Sendable {
         case dateStart = "date_start"
         case dateEnd = "date_end"
         case location = "location"
-    }
-
-    init(from decoder: any Decoder) throws {
-        let values = try decoder.container(keyedBy: CodingKeys.self)
-        sessionKey = try? values.decode(Int.self, forKey: .sessionKey)
-        meetingKey = try? values.decode(Int.self, forKey: .meetingKey)
-        sessionName = try? values.decode(String.self, forKey: .sessionName)
-        year = try? values.decode(Int.self, forKey: .year)
-        isCancelled = try? values.decode(Bool.self, forKey: .isCancelled)
-        dateStart = try? values.decode(Date.self, forKey: .dateStart)
-        dateEnd = try? values.decode(Date.self, forKey: .dateEnd)
-        location = try? values.decode(String.self, forKey: .location)
     }
 }

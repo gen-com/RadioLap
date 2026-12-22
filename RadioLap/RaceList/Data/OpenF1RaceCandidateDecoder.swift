@@ -7,7 +7,7 @@ import Foundation
 
 /// OpenF1 형식의 대회·세션 응답을 해석하고 연결해 정제 전 후보로 변환한다.
 nonisolated struct OpenF1RaceCandidateDecoder: Sendable {
-    /// 응답 전체를 해석할 수 없으면 오류를 던진다. 값 하나의 문제는 nil로 두고 후보를 유지한다.
+    /// 해석할 수 없는 값이 하나라도 있으면 오류를 던진다. 누락·null은 nil로 두고 후보를 유지한다.
     func decode(meetings: Data, sessions: Data) throws -> [RaceCandidate] {
         let decoded = try decodeResponses(meetingsData: meetings, sessionsData: sessions)
         let meetingsByID = groupMeetingsByID(decoded.meetings)
