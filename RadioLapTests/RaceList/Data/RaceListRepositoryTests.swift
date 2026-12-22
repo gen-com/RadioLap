@@ -133,16 +133,16 @@ final class RaceListRepositoryTests {
         #expect(candidates == [candidate(meetings: [])])
     }
 
-    @Test("세션의 불완전 정보·잘못된 시각을 보존하고 장소만 정규화한다")
+    @Test("세션의 누락·null 정보와 잘못된 시각을 보존하고 장소만 정규화한다")
     func preservesIncompleteSessions() async throws {
-        // Arrange: 각 필드를 하나씩 누락·null·해석 불가로 만든 자료와 정상 자료다.
+        // Arrange: 각 필드를 하나씩 누락·null로 만든 자료, 알 수 없는 세션 종류와 정상 자료다.
         let repository = try repository(meetings: "meetings-normal", sessions: "sessions-incomplete")
         let incomplete = [candidate(id: nil), candidate(season: nil), candidate(kind: nil),
                           candidate(cancelled: nil), candidate(start: nil), candidate(end: nil)]
         let invalidTimes = [candidate(end: 1_767_222_000), candidate(id: 202, end: 1_767_225_600)]
         let locations = [candidate(location: nil), candidate(id: 202, location: nil),
                          candidate(id: 303, location: nil), candidate(id: 404)]
-        let expected = incomplete + incomplete + incomplete + [candidate()] + invalidTimes + locations
+        let expected = incomplete + incomplete + [candidate(kind: nil), candidate()] + invalidTimes + locations
 
         // Act
         let candidates = try await repository.fetchRaceCandidates(year: 2026)
@@ -151,7 +151,7 @@ final class RaceListRepositoryTests {
         expectCandidates(candidates, expected)
     }
 
-    @Test("연결 대회의 불완전 정보·빈 이름·공백 이름과 정상 정보를 모두 보존한다")
+    @Test("연결 대회의 누락·null 정보·빈 이름·공백 이름과 정상 정보를 모두 보존한다")
     func preservesIncompleteMeetings() async throws {
         // Arrange
         let repository = try repository(meetings: "meetings-incomplete", sessions: "sessions-normal")
@@ -162,7 +162,7 @@ final class RaceListRepositoryTests {
         ]
         let blankNames = [RaceMeetingCandidate(name: "", season: 2026, isCancelled: false),
                           RaceMeetingCandidate(name: " \t\n", season: 2026, isCancelled: false)]
-        let expected = candidate(meetings: incomplete + incomplete + incomplete + [meeting()] + blankNames)
+        let expected = candidate(meetings: incomplete + incomplete + [meeting()] + blankNames)
 
         // Act
         let candidates = try await repository.fetchRaceCandidates(year: 2026)
@@ -212,6 +212,39 @@ final class RaceListRepositoryTests {
         throws: { !($0 is CancellationError) }
     }
 
+    @Test("세션 필드 하나라도 해석할 수 없으면 정상 자료가 있어도 전체 실패로 전달한다", arguments: [
+        ("session_key", #""invalid""#), ("meeting_key", #""invalid""#), ("session_name", "1"),
+        ("year", #""invalid""#), ("is_cancelled", #""invalid""#), ("location", "1"),
+        ("date_start", #""invalid""#), ("date_end", #""invalid""#),
+        // 시차가 없는 날짜.
+        ("date_start", #""2026-01-01T00:00:00""#)
+    ])
+    func reportsUndecodableSessionField(field: String, invalidJSON: String) async throws {
+        // Arrange
+        let meetings = try response("meetings-normal")
+        let sessions = try responseAddingInvalidRecord("sessions-normal", field: field, invalidJSON: invalidJSON)
+        let repository: any RaceListRepository = DemoRaceListProvider { _ in (meetings, sessions) }
+
+        // Act / Assert
+        await #expect { try await repository.fetchRaceCandidates(year: 2026) }
+        throws: { !($0 is CancellationError) }
+    }
+
+    @Test("대회 필드 하나라도 해석할 수 없으면 정상 자료가 있어도 전체 실패로 전달한다", arguments: [
+        ("meeting_key", #""invalid""#), ("meeting_name", "1"),
+        ("year", #""invalid""#), ("is_cancelled", #""invalid""#)
+    ])
+    func reportsUndecodableMeetingField(field: String, invalidJSON: String) async throws {
+        // Arrange
+        let meetings = try responseAddingInvalidRecord("meetings-normal", field: field, invalidJSON: invalidJSON)
+        let sessions = try response("sessions-normal")
+        let repository: any RaceListRepository = DemoRaceListProvider { _ in (meetings, sessions) }
+
+        // Act / Assert
+        await #expect { try await repository.fetchRaceCandidates(year: 2026) }
+        throws: { !($0 is CancellationError) }
+    }
+
     @Test("자료 공급 실패를 정상 빈 결과로 바꾸지 않는다")
     func forwardsFailure() async {
         // Arrange
@@ -255,6 +288,16 @@ private extension RaceListRepositoryTests {
             forResource: name, withExtension: "json", subdirectory: "Fixtures"
         ))
         return try Data(contentsOf: url)
+    }
+
+    /// 정상 자료에 한 필드만 바꾼 레코드를 더한다.
+    func responseAddingInvalidRecord(_ name: String, field: String, invalidJSON: String) throws -> Data {
+        var records = try #require(JSONSerialization.jsonObject(with: response(name)) as? [[String: Any]])
+        var invalid = try #require(records.first)
+        try #require(invalid[field] != nil)
+        invalid[field] = try JSONSerialization.jsonObject(with: Data(invalidJSON.utf8), options: .fragmentsAllowed)
+        records.append(invalid)
+        return try JSONSerialization.data(withJSONObject: records)
     }
 
     // MARK: 기대값 구성
