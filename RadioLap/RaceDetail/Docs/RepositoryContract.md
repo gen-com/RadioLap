@@ -93,7 +93,7 @@ Repository가 읽는 필드는 아래가 전부입니다. 그 밖의 필드는 �
 필드별 필수 여부와 누락·null·타입 오류의 처리는 [완료기준의 Repository 항목](CompletionCriteria.md#1-repository)을 따르며, 다음 원칙에서 나옵니다.
 
 - 필수 여부와 타입은 이 앱이 정한 수용 조건입니다. OpenF1이 모든 응답에서 보장하는 형식이 아니며, 테스트 자료의 표본 값이 규칙을 대신하지 않습니다.
-- 실제 자료에 순위가 없는 결과가 있으므로 순위는 선택으로 받습니다. OpenF1의 [결과 수집 코드](https://github.com/br-g/openf1/blob/main/src/openf1/services/f1_scraping/session_result.py)가 실격·미분류·빈 순위 칸을 값 없음으로 바꾸기 때문입니다. 세 상태는 빠진 값을 false로 채우면 문제없는 결과로 보이므로 필수로 받습니다.
+- 실제 자료에 순위가 없는 결과가 있으므로 순위는 선택으로 받습니다. OpenF1의 [결과 수집 코드](https://github.com/br-g/openf1/blob/main/src/openf1/services/f1_scraping/session_result.py)가 실격·미분류·빈 순위 칸을 값 없음으로 바꾸기 때문입니다. `"RT"`처럼 순위 자리에 다른 표기가 오는 결과도 있어, 정수가 아닌 값은 순위 없음으로 봅니다. 세 상태는 빠진 값을 false로 채우면 문제없는 결과로 보이므로 필수로 받습니다.
 - 결과는 공식 발표 뒤에 제공됩니다. 레이스가 끝난 뒤에도 결과가 아직 없을 수 있으므로, 결과가 없는 참가자를 버리지 않고 결과 미제공으로 전달합니다.
 
 ## 실패와 취소
