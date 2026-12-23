@@ -77,6 +77,7 @@
 				MeetingList/Domain/SessionKind.swift,
 				MeetingList/Presentation/ViewModel/MeetingListPresentation.swift,
 				MeetingList/Presentation/ViewModel/MeetingListState.swift,
+				MeetingList/Presentation/ViewModel/MeetingListViewModel.swift,
 				Networking/HTTPMethod.swift,
 				Networking/OpenF1Client.swift,
 				Networking/OpenF1Request.swift,
