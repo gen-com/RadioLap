@@ -107,10 +107,16 @@ final class RaceDetailRepositoryTests {
         #expect(actual.unmatchedResults == [.init(driverNumber: 99, result: result(dsq: true))])
     }
 
-    @Test("순위 필드가 누락되어도 결과와 경기 상태를 유지한다")
-    func preservesResultWithoutPosition() async throws {
+    @Test("순위가 없거나 정수가 아니면 순위만 없애고 결과와 경기 상태를 유지한다", arguments: [
+        "results-missing-position",
+        "results-fractional-position",
+        "results-string-position",
+        "results-text-position",
+        "results-overflow-position"
+    ])
+    func preservesResultWithoutPosition(_ results: String) async throws {
         // Arrange
-        let repository = try repository(results: "results-missing-position")
+        let repository = try repository(results: results)
         let expected = RaceDetailCandidate(
             drivers: [driver(results: [result(position: nil)])], unmatchedResults: [])
 
@@ -161,8 +167,6 @@ final class RaceDetailRepositoryTests {
     @Test("사용 필드의 타입 오류와 Int 표현 범위 초과를 거부한다", arguments: [
         ("drivers", "drivers-invalid-name"),
         ("drivers", "drivers-invalid-team"),
-        ("results", "results-fractional-position"),
-        ("results", "results-string-position"),
         ("results", "results-null-status"),
         ("results", "results-numeric-status"),
         ("results", "results-overflow-key")
