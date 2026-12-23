@@ -11,11 +11,17 @@ nonisolated struct OpenF1MeetingDTO: Decodable, Equatable, Sendable {
     let meetingName: String?
     let year: Int?
     let isCancelled: Bool?
+    let location: String?
+    let dateStart: Date?
+    let dateEnd: Date?
 
     private enum CodingKeys: String, CodingKey {
         case meetingKey = "meeting_key"
         case meetingName = "meeting_name"
         case year = "year"
         case isCancelled = "is_cancelled"
+        case location = "location"
+        case dateStart = "date_start"
+        case dateEnd = "date_end"
     }
 }
