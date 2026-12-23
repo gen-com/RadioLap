@@ -19,4 +19,15 @@ nonisolated struct OpenF1SessionResultDTO: Decodable, Sendable {
         case driverNumber = "driver_number"
         case position, dnf, dns, dsq
     }
+
+    /// 정수가 아닌 순위는 순위 없음으로 해석한다.
+    init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        sessionKey = try container.decode(Int.self, forKey: .sessionKey)
+        driverNumber = try container.decode(Int.self, forKey: .driverNumber)
+        position = try? container.decode(Int.self, forKey: .position)
+        dnf = try container.decode(Bool.self, forKey: .dnf)
+        dns = try container.decode(Bool.self, forKey: .dns)
+        dsq = try container.decode(Bool.self, forKey: .dsq)
+    }
 }
