@@ -33,12 +33,14 @@ ViewModel은 조회 결과를 바탕으로 로딩·내용·빈 결과·실패 �
 | --- | --- | --- |
 | Domain | 모델의 의미, Repository·UseCase의 입출력·보장 조건, 화면과 독립적인 업무 규칙 정의와 수행 | 외부 응답 형식 해석, 화면 상태 |
 | Data | 파일·API에서 자료 조회, 응답 해석·연결·형식 변환, 계약에 맞는 Domain 모델 반환 | UseCase가 맡는 선별·정제·정렬, 화면 상태 |
-| Presentation / ViewModel | 조회 요청·재시도·취소, 요청 결과의 유효성 판단과 화면 상태 관리 | 파일·API 직접 접근, 외부 응답 해석, UseCase 규칙 재수행 |
+| Presentation / ViewModel | 조회 요청·재시도·취소, 요청 결과의 유효성 판단과 화면 상태 관리 | 파일·API 직접 접근, 외부 응답 해석, 다른 구현이 맡은 UseCase 규칙 재수행 |
 | Presentation / View | 상태 표시, 날짜 표현, 사용자 이벤트 전달, 화면 생명주기에 따른 ViewModel 호출 | 외부 자료 조회·변환, 조회 결과의 유효성 판단 |
 | Dependency / 의존성 계약 | 기능이 부모에게서 받아야 하는 외부 의존성 선언 | 기능 내부 구현의 조립, 화면 진입 입력과 화면 동작 |
 | Dependency / Component | 자기 기능의 구체 구현 생성·의존성 조립, 조립한 ViewModel과 다음 기능의 Component 제공 | 다른 기능의 내부 조립, 화면 상태 소유 |
 
 기능은 같은 계약 구조를 가집니다. Repository는 외부 자료를 해석·연결한 후보를 제공하고, UseCase는 기능의 규칙으로 후보를 정리하며, Presentation은 View가 사용하는 상태·동작 계약입니다. 각각 Provider·Interactor·ViewModel이 구현합니다. 예를 들어 레이스 목록의 UseCase는 종료된 결승을 선별해 최신순으로 정렬합니다.
+
+계약을 나누는 것과 구현체를 나누는 것은 별개입니다. UseCase의 규칙이 단순하면 Interactor를 따로 두지 않고 ViewModel이 UseCase 계약까지 구현할 수 있습니다. 이때도 규칙은 UseCase 계약의 메서드에 두어 화면 상태 관리와 구분합니다. 여러 화면이 같은 규칙을 쓰거나 규칙이 복잡해지면 Interactor로 나눕니다.
 
 ### 코드 의존 방향
 화살표는 타입·계약을 참조하는 방향입니다. 실행 순서나 데이터 전달 방향을 뜻하지 않습니다.
@@ -48,10 +50,13 @@ flowchart LR
     View["View"] --> Presentation["Presentation 계약"]
     ViewModel["ViewModel"] -.->|구현| Presentation
     ViewModel --> UseCase["UseCase 계약"]
+    ViewModel -.->|규칙이 단순하면 직접 구현| UseCase
     Interactor["Interactor"] -.->|구현| UseCase
     Interactor --> Repository["Repository 계약"]
     Provider["Provider"] -.->|구현| Repository
 ```
+
+ViewModel이 UseCase 계약을 직접 구현하면 Interactor 대신 Repository 계약을 참조합니다.
 
 Domain은 Data·Presentation·조립 타입을 참조하지 않고, Data는 Presentation을 참조하지 않습니다. 폴더를 나누는 것만으로 의존 방향이 강제되지는 않으므로 타입을 추가하거나 변경할 때 참조 관계도 확인합니다.
 
