@@ -35,7 +35,7 @@ struct SessionDriverGroup: Equatable {
     let kind: Kind
     let drivers: [SessionDriver]
 
-    enum Kind: Equatable {
+    enum Kind: CaseIterable {
         case ranked
         case unranked
         case resultsUnavailable
@@ -55,7 +55,7 @@ struct SessionDriverGroup: Equatable {
 
 ## 드라이버 그룹
 
-정렬된 드라이버를 순서를 유지한 채 나눕니다. 드라이버가 없는 그룹은 만들지 않습니다.
+정렬된 드라이버를 순서를 유지한 채 나눕니다. 그룹은 `Kind`를 선언한 순서로 놓고, 드라이버가 없는 그룹은 만들지 않습니다.
 
 | 그룹 | 의미 |
 | --- | --- |
