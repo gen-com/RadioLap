@@ -117,12 +117,15 @@
 				RaceList/Presentation/ViewModel/RaceListPresentation.swift,
 				RaceList/Presentation/ViewModel/RaceListState.swift,
 				RaceList/Presentation/ViewModel/RaceListViewModel.swift,
+				SessionDetail/Data/OpenF1SessionDetailProvider.swift,
+				SessionDetail/Data/OpenF1SessionDriverDecoder.swift,
 				SessionDetail/Domain/SessionDetailRepository.swift,
 				SessionDetail/Domain/SessionDetailUseCase.swift,
 				SessionDetail/Domain/SessionDriver.swift,
 				SessionDetail/Domain/SessionResult.swift,
 				SessionDetail/Presentation/ViewModel/SessionDetailPresentation.swift,
 				SessionDetail/Presentation/ViewModel/SessionDetailState.swift,
+				SessionDetail/Presentation/ViewModel/SessionDetailViewModel.swift,
 				SessionDetail/Presentation/ViewModel/SessionDriverGroup.swift,
 			);
 			target = D14D0C000000000000000008 /* RadioLapTests */;
