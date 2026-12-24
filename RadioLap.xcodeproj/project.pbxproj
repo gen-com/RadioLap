@@ -38,6 +38,10 @@
 				RaceList/Docs/RepositoryContract.md,
 				RaceList/Docs/UseCaseContract.md,
 				RaceList/README.md,
+				SessionDetail/Docs/CompletionCriteria.md,
+				SessionDetail/Docs/PresentationState.md,
+				SessionDetail/Docs/RepositoryContract.md,
+				SessionDetail/Docs/UseCaseContract.md,
 			);
 			target = 4BEEBFB1307F38D500E0AA3A /* RadioLap */;
 		};
