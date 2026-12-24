@@ -42,19 +42,7 @@ private struct SessionTitleView: View {
     let kind: SessionKind
 
     var body: some View {
-        Text(title).font(.subheadline.weight(.medium))
-    }
-
-    private var title: String {
-        switch kind {
-        case .practice1: "연습 1"
-        case .practice2: "연습 2"
-        case .practice3: "연습 3"
-        case .sprintQualifying: "스프린트 예선"
-        case .sprint: "스프린트"
-        case .qualifying: "예선"
-        case .race: "레이스"
-        }
+        Text(kind.title).font(.subheadline.weight(.medium))
     }
 }
 
